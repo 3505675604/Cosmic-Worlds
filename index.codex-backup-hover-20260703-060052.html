@@ -1,0 +1,2622 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>一百张无人认领的照片</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%2302030a%27/%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2732%27%20r%3D%2718%27%20fill%3D%27%23f6dd96%27/%3E%3Ccircle%20cx%3D%2726%27%20cy%3D%2724%27%20r%3D%272.4%27%20fill%3D%27%23fff8db%27/%3E%3C/svg%3E" />
+    <meta
+      name="description"
+      content="一座由一百张照片组成的故事档案馆。每一张照片都有标题、地点、年份和一段被遗落的故事。"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #050609;
+        --panel: #0d1017;
+        --panel-2: #141922;
+        --line: #2a3140;
+        --text: #eef2f7;
+        --muted: #9aa6b8;
+        --gold: #e7c46a;
+        --blue: #8dc7ff;
+        --green: #9bd6b0;
+        --red: #e88d8d;
+        --shadow: 0 18px 60px #0009;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(circle at 20% 0%, #15202b 0, transparent 28rem),
+          linear-gradient(180deg, #07080d 0%, #050609 55%, #08090c 100%);
+        color: var(--text);
+        font-family:
+          "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC",
+          system-ui, sans-serif;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        color: inherit;
+      }
+
+      .app {
+        min-height: 100vh;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        border-bottom: 1px solid #ffffff12;
+        background: #050609d9;
+        backdrop-filter: blur(16px);
+      }
+
+      .topbar-inner {
+        display: grid;
+        grid-template-columns: minmax(190px, 1fr) minmax(260px, 520px) auto;
+        gap: 16px;
+        align-items: center;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 14px 20px;
+      }
+
+      .brand {
+        min-width: 0;
+      }
+
+      .brand h1 {
+        margin: 0;
+        color: var(--gold);
+        font-family: "Songti SC", "STSong", SimSun, serif;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: 0;
+      }
+
+      .brand p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .search input {
+        width: 100%;
+        border: 1px solid #ffffff24;
+        border-radius: 8px;
+        outline: none;
+        background: #10141d;
+        color: var(--text);
+        padding: 10px 12px;
+      }
+
+      .search input:focus {
+        border-color: #e7c46a99;
+        box-shadow: 0 0 0 3px #e7c46a1f;
+      }
+
+      .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      .btn {
+        border: 1px solid #ffffff24;
+        border-radius: 8px;
+        background: #121720;
+        color: var(--text);
+        cursor: pointer;
+        padding: 10px 12px;
+      }
+
+      .btn:hover {
+        border-color: #ffffff47;
+        background: #18202c;
+      }
+
+      .btn.primary {
+        border-color: #e7c46a73;
+        background: #2a220f;
+        color: #ffe6a4;
+      }
+
+      .filters {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 0 20px 14px;
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .filters::-webkit-scrollbar {
+        display: none;
+      }
+
+      .chip {
+        flex: 0 0 auto;
+        border: 1px solid #ffffff1f;
+        border-radius: 8px;
+        background: #ffffff0d;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 7px 10px;
+        font-size: 13px;
+      }
+
+      .chip.active {
+        color: var(--gold);
+        border-color: #e7c46a80;
+        background: #e7c46a1a;
+      }
+
+      .main {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 22px 20px 48px;
+      }
+
+      .stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .stats strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 14px;
+      }
+
+      .photo-card {
+        position: relative;
+        overflow: hidden;
+        min-height: 320px;
+        border: 1px solid #ffffff17;
+        border-radius: 8px;
+        background: var(--panel);
+        box-shadow: 0 10px 24px #0005;
+        cursor: pointer;
+      }
+
+      .photo-card img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scale(1.02);
+        transition: transform 360ms ease, filter 360ms ease;
+      }
+
+      .photo-card:hover img {
+        transform: scale(1.08);
+        filter: saturate(1.1) contrast(1.04);
+      }
+
+      .photo-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(180deg, #0000 30%, #000000b3 100%),
+          linear-gradient(90deg, #00000080 0%, #0000 58%);
+      }
+
+      .card-copy {
+        position: absolute;
+        z-index: 1;
+        inset: auto 0 0;
+        padding: 15px;
+      }
+
+      .kicker {
+        display: inline-flex;
+        gap: 7px;
+        align-items: center;
+        max-width: 100%;
+        color: #f8d783;
+        font-size: 11px;
+        letter-spacing: 0;
+      }
+
+      .card-copy h2 {
+        margin: 7px 0 6px;
+        font-family: "Songti SC", "STSong", SimSun, serif;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+
+      .card-copy p {
+        display: -webkit-box;
+        margin: 0;
+        color: #d4dbe8;
+        font-size: 13px;
+        line-height: 1.55;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .empty {
+        display: none;
+        border: 1px solid #ffffff17;
+        border-radius: 8px;
+        background: #0d1017;
+        padding: 48px 18px;
+        text-align: center;
+        color: var(--muted);
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        background: #000000b8;
+      }
+
+      .modal.open {
+        display: flex;
+      }
+
+      .dialog {
+        width: min(1120px, 100%);
+        max-height: min(840px, calc(100vh - 36px));
+        display: grid;
+        grid-template-columns: minmax(280px, 1.1fr) minmax(280px, 0.9fr);
+        overflow: hidden;
+        border: 1px solid #ffffff24;
+        border-radius: 8px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .dialog-image {
+        position: relative;
+        min-height: 560px;
+        background: #0a0d13;
+      }
+
+      .dialog-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .dialog-body {
+        overflow: auto;
+        padding: 22px;
+      }
+
+      .dialog-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-start;
+      }
+
+      .close {
+        flex: 0 0 auto;
+        border: 1px solid #ffffff26;
+        border-radius: 8px;
+        background: #ffffff0d;
+        cursor: pointer;
+        width: 38px;
+        height: 38px;
+        line-height: 1;
+      }
+
+      .dialog h2 {
+        margin: 10px 0 8px;
+        font-family: "Songti SC", "STSong", SimSun, serif;
+        font-size: 32px;
+        line-height: 1.2;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+
+      .pill {
+        border: 1px solid #ffffff1f;
+        border-radius: 8px;
+        background: #ffffff0d;
+        color: var(--muted);
+        padding: 5px 8px;
+        font-size: 12px;
+      }
+
+      .story {
+        color: #e7edf6;
+        font-family: "Songti SC", "STSong", SimSun, serif;
+        font-size: 20px;
+        line-height: 1.9;
+      }
+
+      .note {
+        margin-top: 20px;
+        border-left: 3px solid #8dc7ff;
+        background: #8dc7ff14;
+        color: #cfe6ff;
+        padding: 12px 14px;
+        line-height: 1.7;
+        font-size: 14px;
+      }
+
+      .dialog-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 22px;
+      }
+
+      @media (max-width: 860px) {
+        .topbar-inner {
+          grid-template-columns: 1fr;
+        }
+
+        .actions {
+          justify-content: stretch;
+        }
+
+        .actions .btn {
+          flex: 1;
+        }
+
+        .dialog {
+          grid-template-columns: 1fr;
+        }
+
+        .dialog-image {
+          min-height: 320px;
+          max-height: 42vh;
+        }
+
+        .dialog h2 {
+          font-size: 27px;
+        }
+      }
+
+      @media (max-width: 540px) {
+        .main,
+        .topbar-inner,
+        .filters {
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Full-screen 3D story universe, inspired by Poetry Cloud's spatial star-map feel. */
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        background: #050609;
+      }
+
+      .app {
+        position: fixed;
+        inset: 0;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      #universeCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        cursor: crosshair;
+        touch-action: none;
+      }
+
+      .topbar {
+        position: fixed;
+        background:
+          linear-gradient(180deg, #050609f0 0%, #050609a8 72%, #05060900 100%);
+        border-bottom: 0;
+        pointer-events: none;
+      }
+
+      .topbar-inner,
+      .filters {
+        pointer-events: auto;
+      }
+
+      .brand h1 {
+        font-size: 23px;
+        letter-spacing: 0.12em;
+      }
+
+      .brand p {
+        color: #b7c0d1;
+      }
+
+      .search input,
+      .btn,
+      .chip {
+        background: #070a12b8;
+        backdrop-filter: blur(12px);
+      }
+
+      .main {
+        display: none;
+      }
+
+      .space-status {
+        position: fixed;
+        z-index: 16;
+        left: 20px;
+        right: 20px;
+        bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        pointer-events: none;
+        color: #a9b3c6;
+        font-size: 12px;
+      }
+
+      .space-status b {
+        color: var(--gold);
+        font-weight: 600;
+      }
+
+      .cosmos-legend {
+        position: fixed;
+        z-index: 15;
+        left: 20px;
+        top: 50%;
+        width: 148px;
+        transform: translateY(-50%);
+        border: 1px solid #ffffff17;
+        border-radius: 8px;
+        background: #070a12b8;
+        backdrop-filter: blur(14px);
+        padding: 12px;
+        box-shadow: 0 12px 40px #0006;
+      }
+
+      .cosmos-legend h2 {
+        margin: 0 0 10px;
+        color: #d7deec;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.16em;
+      }
+
+      .legend-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 7px 0;
+        color: #aeb8c8;
+        font-size: 12px;
+      }
+
+      .legend-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        box-shadow: 0 0 16px currentColor;
+      }
+
+      .science-panel {
+        position: fixed;
+        z-index: 15;
+        right: 20px;
+        top: 134px;
+        width: min(330px, calc(100vw - 40px));
+        border: 1px solid #ffffff17;
+        border-radius: 8px;
+        background: #070a12c4;
+        backdrop-filter: blur(14px);
+        padding: 13px 14px;
+        box-shadow: 0 12px 40px #0006;
+        color: #b9c4d7;
+        font-size: 12px;
+      }
+
+      .science-panel h2 {
+        margin: 0 0 10px;
+        color: #f0d78d;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+      }
+
+      .science-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 7px 0;
+      }
+
+      .science-row strong {
+        color: #eef2f7;
+        font-weight: 600;
+        text-align: right;
+      }
+
+      .science-control {
+        display: grid;
+        grid-template-columns: 70px 1fr;
+        gap: 9px;
+        align-items: center;
+        margin: 10px 0;
+      }
+
+      .science-control input {
+        width: 100%;
+        accent-color: #e7c46a;
+      }
+
+      .science-note {
+        margin-top: 9px;
+        border-top: 1px solid #ffffff14;
+        padding-top: 9px;
+        color: #91a0b8;
+        line-height: 1.55;
+      }
+
+      .hover-preview {
+        position: fixed;
+        z-index: 25;
+        display: none;
+        width: 238px;
+        overflow: hidden;
+        border: 1px solid #ffffff26;
+        border-radius: 8px;
+        background: #070a12ed;
+        box-shadow: 0 18px 60px #000b;
+        pointer-events: none;
+      }
+
+      .hover-preview img {
+        width: 100%;
+        height: 142px;
+        object-fit: cover;
+        display: block;
+      }
+
+      .hover-copy {
+        padding: 11px 12px 12px;
+      }
+
+      .hover-copy .kicker {
+        color: var(--gold);
+      }
+
+      .hover-copy h3 {
+        margin: 5px 0 4px;
+        font-family: "Songti SC", "STSong", SimSun, serif;
+        font-size: 18px;
+        line-height: 1.25;
+      }
+
+      .hover-copy p {
+        margin: 0;
+        color: #bfc7d6;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .loading-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: #050609;
+        color: var(--gold);
+        transition: opacity 420ms ease, visibility 420ms ease;
+      }
+
+      .loading-screen.done {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      .spinner {
+        width: 32px;
+        height: 32px;
+        border: 2px solid #ffffff24;
+        border-top-color: var(--gold);
+        border-radius: 50%;
+        animation: spin 900ms linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .ui-hidden .topbar,
+      .ui-hidden .cosmos-legend,
+      .ui-hidden .science-panel,
+      .ui-hidden .space-status,
+      .ui-hidden .hover-preview {
+        display: none;
+      }
+
+      @media (max-width: 860px) {
+        .cosmos-legend {
+          display: none;
+        }
+
+        .science-panel {
+          left: 12px;
+          right: 12px;
+          top: auto;
+          bottom: 68px;
+          width: auto;
+          padding: 10px 11px;
+        }
+
+        .space-status {
+          flex-direction: column;
+          gap: 5px;
+          left: 12px;
+          right: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <canvas id="universeCanvas" aria-label="一百张照片组成的 3D 故事星图"></canvas>
+      <div class="loading-screen" id="loadingScreen">
+        <div class="spinner" aria-hidden="true"></div>
+        <div>正在点亮 100 颗故事星...</div>
+      </div>
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <h1>一百张无人认领的照片</h1>
+            <p>每一张照片都有一个等待被打开的故事。</p>
+          </div>
+          <label class="search">
+            <input id="searchInput" type="search" placeholder="搜索标题、地点、年份、故事..." autocomplete="off" />
+          </label>
+          <div class="actions">
+            <button class="btn primary" id="randomBtn" type="button">随机打开</button>
+            <button class="btn" id="clearBtn" type="button">清空筛选</button>
+          </div>
+        </div>
+        <nav class="filters" id="filters" aria-label="故事分类"></nav>
+      </header>
+
+      <main class="main">
+        <div class="stats">
+          <div>正在显示 <strong id="shownCount">100</strong> / <strong>100</strong> 张照片</div>
+          <div>点击任意照片，打开它的档案。</div>
+        </div>
+        <section class="grid" id="grid" aria-live="polite"></section>
+        <div class="empty" id="empty">没有找到匹配的照片。换一个词试试。</div>
+      </main>
+
+      <aside class="cosmos-legend" aria-label="故事星颜色">
+        <h2>故事星系</h2>
+        <div id="cosmosLegend"></div>
+      </aside>
+
+      <aside class="science-panel" aria-label="真实宇宙尺度模拟">
+        <h2>真实尺度模拟</h2>
+        <div class="science-row"><span>尺度</span><strong>真实数据 · 对数显示</strong></div>
+        <div class="science-row"><span>轨道</span><strong>按当前日期定位</strong></div>
+        <div class="science-row"><span>自转</span><strong>真实周期 · 轴倾角</strong></div>
+        <div class="science-row"><span>速度</span><strong>1 秒 = 真实 1 秒</strong></div>
+        <div class="science-row"><span>真实时间</span><strong id="realTimeLabel">读取中...</strong></div>
+        <div class="science-note" id="scaleReadout">
+          以电脑当前日期计算太阳系位置；公转、自转、月球绕地和地球轴倾角使用真实周期。画面仍采用对数压缩尺度，方便同时看见行星和深空。
+        </div>
+      </aside>
+
+      <div class="space-status">
+        <div><b>WASD</b> 飞行 · 拖拽转向 · 滚轮缩放 · 点击星点打开故事</div>
+        <div>按 <b>H</b> 隐藏界面截图 · 搜索/分类会重排可见星群</div>
+      </div>
+
+      <div class="hover-preview" id="hoverPreview">
+        <img id="hoverImage" alt="" />
+        <div class="hover-copy">
+          <div class="kicker" id="hoverKicker"></div>
+          <h3 id="hoverTitle"></h3>
+          <p id="hoverPlace"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <article class="dialog">
+        <div class="dialog-image">
+          <img id="modalImage" alt="" />
+        </div>
+        <div class="dialog-body">
+          <div class="dialog-head">
+            <div>
+              <div class="kicker" id="modalKicker"></div>
+              <h2 id="modalTitle"></h2>
+            </div>
+            <button class="close" id="closeBtn" type="button" aria-label="关闭">X</button>
+          </div>
+          <div class="meta" id="modalMeta"></div>
+          <div class="story" id="modalStory"></div>
+          <div class="note" id="modalNote"></div>
+          <div class="dialog-actions">
+            <button class="btn" id="prevBtn" type="button">上一张</button>
+            <button class="btn" id="nextBtn" type="button">下一张</button>
+            <button class="btn primary" id="copyBtn" type="button">复制故事</button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <script>
+      const photos = [
+        { id: 1, tag: '海边', year: 1987, place: '北港旧码头', title: '潮水寄来的白裙', story: '退潮后，码头工人在缆绳旁看见这张照片。背面只写着一句：她说等船靠岸就原谅我，可那天海上没有一艘船。', note: '档案员认为照片被海水浸泡过至少三天，白裙的边缘却没有褪色。' },
+        { id: 2, tag: '城市', year: 2004, place: '银座天桥', title: '凌晨三点的广告牌', story: '所有霓虹都熄灭后，只有这块广告牌还亮着。照片里的人影没有脸，手里举着一张写满门牌号的纸。', note: '这些门牌号后来被查到，分别属于十七个已经拆除的房间。' },
+        { id: 3, tag: '山野', year: 1975, place: '雾岭北坡', title: '没有脚印的雪地', story: '拍摄者说自己追着一串脚印上山，却在按下快门时发现照片里什么都没有。三小时后，新的脚印从画面中心向外出现。', note: '底片保留了二次曝光痕迹，但相机型号不支持该功能。' },
+        { id: 4, tag: '房间', year: 1999, place: '青桥旅社 407', title: '墙上的第二扇窗', story: '旅社老板坚持 407 只有一扇窗。照片冲洗出来后，墙上多了一扇朝海的窗，而那座城市离海有四百公里。', note: '旅社在七年后改建，工人确实在墙体内发现了旧窗框。' },
+        { id: 5, tag: '车站', year: 2011, place: '栗川站台', title: '错过的末班车', story: '她每天晚上都来站台，等一列时刻表上不存在的车。照片里列车进站的方向，早在十年前就被封死。', note: '站务日志显示，同一晚有十九名乘客听见了进站广播。' },
+        { id: 6, tag: '夜色', year: 1968, place: '南灯街', title: '雨伞下的陌生人', story: '整条街都在下雨，唯独照片中央那把黑伞干燥得发亮。伞下的人把头低得很深，像是在读地面上的字。', note: '放大后能看见积水里有一行反写的日期。' },
+        { id: 7, tag: '远方', year: 2020, place: '边境公路 19 号碑', title: '行李箱里的夏天', story: '司机在服务区捡到一只没有锁的行李箱。里面没有衣物，只有这张照片和一把还带着海盐味的钥匙。', note: '钥匙齿形与当地任何登记锁具都不匹配。' },
+        { id: 8, tag: '海边', year: 1993, place: '灯塔背面', title: '给灯塔的信', story: '照片里，孩子把信塞进灯塔墙缝。多年后墙缝被修补，施工队取出一叠干净信纸，每一张都写着不同人的梦。', note: '没有一封信署名，但字迹被判定来自同一只手。' },
+        { id: 9, tag: '城市', year: 2018, place: '第七环形楼', title: '电梯停在十七层', story: '那栋楼只有十六层。夜班保安拍下电梯门打开的瞬间，门外是一条铺着红砖的巷子。', note: '监控里只记录到电梯上行，之后停电十二秒。' },
+        { id: 10, tag: '山野', year: 1982, place: '旧采石场', title: '石头里的影子', story: '工人炸开岩壁后，岩面上出现一个人形阴影。有人说那是山记住了最后离开的人。', note: '阴影在雨天颜色加深，晴天几乎消失。' },
+        { id: 11, tag: '房间', year: 2008, place: '白河公寓 3B', title: '不会响的电话', story: '照片拍下时，电话线已经被剪断。可住户说每晚十一点，电话都会响三声，然后有人轻轻呼吸。', note: '这张照片的录入时间恰好是 23:00:03。' },
+        { id: 12, tag: '车站', year: 1971, place: '北线候车室', title: '空座位上的票根', story: '座位没人，却有一张刚检过的票。照片里的票根目的地被雨水晕开，只剩两个字：回去。', note: '同编号车票没有销售记录。' },
+        { id: 13, tag: '夜色', year: 1990, place: '棉花巷', title: '被月光照亮的门牌', story: '整条巷子停电，只有 22 号门牌泛着微光。拍摄者敲门后听见里面有人说：你终于晚到了。', note: '巷子档案中没有 22 号，门牌号码直接跳到 24。' },
+        { id: 14, tag: '远方', year: 2015, place: '盐湖东岸', title: '没有寄出的明信片', story: '照片背面是一段未寄出的问候：如果你也看到这片白色，请不要回头。邮票贴反了，邮戳来自未来三个月后。', note: '邮政系统查无该邮局编号。' },
+        { id: 15, tag: '海边', year: 2001, place: '鲸骨滩', title: '退潮后的钢琴', story: '清晨，黑色钢琴出现在沙滩上，琴盖里积满小贝壳。照片拍完后，琴键自己弹出一首没有结尾的曲子。', note: '附近居民称那天之后，潮声听起来像低音。' },
+        { id: 16, tag: '城市', year: 1989, place: '旧电影院门口', title: '散场以后', story: '电影散场三小时后，门口仍有人排队。照片里的海报没有片名，只写着：今晚放映你忘记的那一年。', note: '影院经理否认当晚营业，票房记录为空。' },
+        { id: 17, tag: '山野', year: 1961, place: '松针谷', title: '树下的婚纱照', story: '登山队在无人山谷发现一张摆拍精致的婚纱照。新郎新娘都看向镜头外，像在等第三个人入画。', note: '照片纸来自六十年代末，比标注年份晚了八年。' },
+        { id: 18, tag: '房间', year: 2019, place: '西城出租屋', title: '冰箱里的日落', story: '房客打开冰箱时，看见里面有一片正在落下的太阳。她拍下照片，第二天冰箱只剩一杯温水。', note: '房间电表显示当晚用电为零。' },
+        { id: 19, tag: '车站', year: 1996, place: '环城巴士总站', title: '最后一排的乘客', story: '司机拍下空车准备收班，却在照片最后一排看见一个抱着花的人。花束包装纸上写着他的名字。', note: '司机后来承认，那个名字属于他十年前错过的人。' },
+        { id: 20, tag: '夜色', year: 2006, place: '河堤路灯下', title: '倒影没有回家', story: '照片里的人已经离开路灯，倒影却还站在河边。第二天清晨，水面上多了一串向河心走去的涟漪。', note: '照片被多次裁切，倒影始终回到画面中央。' },
+        { id: 21, tag: '远方', year: 1979, place: '荒原观测站', title: '天线收到的合影', story: '观测站没有相机，却从无线电噪声里解出这张合影。照片中所有人都穿着站员制服，但人数多出一位。', note: '多出的那个人佩戴的工牌编号尚未启用。' },
+        { id: 22, tag: '海边', year: 2013, place: '蓝湾栈桥', title: '瓶中城市', story: '她捡到一个玻璃瓶，里面装着一张微缩城市照片。照片角落的桥，正是她脚下这座。', note: '瓶塞内侧刻着一串坐标，指向栈桥尽头的空气。' },
+        { id: 23, tag: '城市', year: 1972, place: '钟楼广场', title: '十三点整', story: '广场大钟敲了十三下，游客以为是机械故障。照片冲洗后，钟面上确实多出一个数字。', note: '钟楼维修记录显示，那天齿轮少转了一圈。' },
+        { id: 24, tag: '山野', year: 2002, place: '黑杉林', title: '挂在树枝上的钥匙', story: '一把钥匙挂在最高的树枝上，没有绳，也没有钩。拍摄者爬上去取下后，林间所有路标都指向同一个方向。', note: '钥匙后来能打开一间早已烧毁的木屋。' },
+        { id: 25, tag: '房间', year: 1984, place: '老宅东厢', title: '桌上的第六只杯子', story: '五个人吃饭，却摆了六只杯子。家人说那是习惯，给每年清明都会回来坐一会儿的人。', note: '照片里第六只杯子有清晰指纹。' },
+        { id: 26, tag: '车站', year: 2022, place: '地下换乘厅', title: '自动售票机的留言', story: '凌晨，售票机打印出一张没有付款记录的票。票面不是车次，而是一句：你离正确出口只差一次错过。', note: '持票人刷闸失败，但闸机为他开了一次。' },
+        { id: 27, tag: '夜色', year: 1997, place: '旧港仓库', title: '蓝色火柴', story: '仓库停用多年，墙角却有一盒刚划过的蓝色火柴。照片拍下火光时，墙上影子多出一双手。', note: '火柴盒内夹着一张未燃尽的船票。' },
+        { id: 28, tag: '远方', year: 1966, place: '高原邮路', title: '没有地址的包裹', story: '邮差说包裹自己从马背上掉下来，封面没有地址，只有这张照片。照片里路的尽头，是他还没走到的地方。', note: '三天后，他在那里找到同样的包裹。' },
+        { id: 29, tag: '海边', year: 1980, place: '白沙修船厂', title: '船底的星图', story: '工人在船底刮漆时露出一张星图。照片中最亮的星，被油漆工用铅笔圈了起来。', note: '当天夜里，那颗星从天空中短暂消失了。' },
+        { id: 30, tag: '城市', year: 2010, place: '旧银行大厅', title: '保险柜里的花园', story: '银行搬迁时打开一只废弃保险柜，里面没有钞票，只有一张阳光灿烂的花园照片。照片背面写着：本金已开花。', note: '保险柜内部有泥土气味，但没有泥土残留。' },
+        { id: 31, tag: '山野', year: 1991, place: '云杉垭口', title: '山顶的收音机', story: '收音机没有电池，却一直播放天气预报。照片里指针停在一个不存在的频率，说第二天会下回忆。', note: '第二天山下所有相册都潮湿发皱。' },
+        { id: 32, tag: '房间', year: 1977, place: '剧团化妆间', title: '镜中没有卸妆', story: '演员已经卸妆离开，镜子里却还留着完整妆面。摄影师说镜中人对他眨了一下眼。', note: '镜面后来被搬走，新主人说每逢雨夜会听见掌声。' },
+        { id: 33, tag: '车站', year: 2000, place: '南桥渡口', title: '等船的人', story: '渡口早已改成公路桥，老人仍坐在旧码头等船。他说船来时，会带走不该留在岸上的名字。', note: '照片中水面有船影，现场无人看见。' },
+        { id: 34, tag: '夜色', year: 2016, place: '水塔顶层', title: '城市背面的灯', story: '从水塔望出去，城市灯火组成一个巨大的字。没人读懂它，直到停电时字形反而更亮。', note: '电力公司确认周边三公里当晚未停电。' },
+        { id: 35, tag: '远方', year: 1986, place: '沙漠测绘点', title: '指南针指向照片', story: '所有指南针都不再指北，而是指向箱子里这张照片。照片中是一扇门，门后是一片绿色雨林。', note: '测绘队沿指针走了两天，只找到一枚门把手。' },
+        { id: 36, tag: '海边', year: 2009, place: '旧潜水学校', title: '水下教室', story: '潜水员在废弃泳池底部拍到一排课桌。黑板上写着今日作业：学会在水里呼吸。', note: '泳池已干涸五年，照片仍带有水压造成的色偏。' },
+        { id: 37, tag: '城市', year: 1963, place: '百货公司橱窗', title: '模特换了姿势', story: '橱窗模特每晚都会换一个姿势。店员拍下对比照，发现它的手最终指向货架后面的一封信。', note: '信中日期早于百货公司开业十二年。' },
+        { id: 38, tag: '山野', year: 2014, place: '溪谷铁桥', title: '桥下的生日歌', story: '他们在桥上拍照时，桥下传来生日歌。照片底部有一小片蛋糕纸盘，湿得像刚从水里捞出。', note: '当天无人生日，同行者却都许了同一个愿。' },
+        { id: 39, tag: '房间', year: 1994, place: '旧书店阁楼', title: '书页里的门缝', story: '书店老板翻开一本空白书，夹页里露出一条门缝。照片拍下后，书页开始自己编号。', note: '编号停在 100，正好是本档案的总数。' },
+        { id: 40, tag: '车站', year: 1988, place: '货运月台', title: '木箱里的掌声', story: '一只写着剧院名的木箱运到货站，里面只有照片。箱盖打开时，所有人都听见很远处的掌声。', note: '照片中的舞台幕布，与已拆剧院完全一致。' },
+        { id: 41, tag: '夜色', year: 2021, place: '湖心亭', title: '亮着灯的空亭', story: '湖心亭没有电线，夜里却亮起一盏灯。照片里灯下放着一副棋，黑白双方都只剩一步。', note: '次日清晨棋盘消失，湖面留下方形干痕。' },
+        { id: 42, tag: '远方', year: 1970, place: '矿区边界', title: '地下寄来的照片', story: '矿井关闭后，办公室仍收到内部邮戳。信封里是这张照片：一条亮着灯的巷道，尽头站着所有失踪矿工的影子。', note: '邮戳时间精确到矿井坍塌后一分钟。' },
+        { id: 43, tag: '海边', year: 1998, place: '珊瑚码头', title: '海浪写错的名字', story: '浪花在沙上反复写出一个陌生名字。拍摄者拍下最后一遍后，名字被潮水完整带走。', note: '后来她在祖母遗物中找到同名项链。' },
+        { id: 44, tag: '城市', year: 2012, place: '东市场屋顶', title: '屋顶上的餐桌', story: '餐桌摆在屋顶中央，筷子、碗、热汤都在。城市正午很吵，照片里却像所有声音都被收走了。', note: '汤面倒映的天空不是当天云层。' },
+        { id: 45, tag: '山野', year: 1983, place: '红叶坡', title: '秋天提前落座', story: '七月，坡上只有一棵树变红。照片里树下摆着椅子，像有人提前预约了整个秋天。', note: '同一棵树之后连续十年在七月落叶。' },
+        { id: 46, tag: '房间', year: 2007, place: '大学宿舍 612', title: '天花板上的海', story: '宿舍天花板渗水，水痕逐渐变成海岸线。照片拍完那晚，四个室友都梦见自己在同一艘船上。', note: '水痕地图与一座真实岛屿完全吻合。' },
+        { id: 47, tag: '车站', year: 1969, place: '旧机场候机楼', title: '登机口关闭以后', story: '机场废弃多年，登机口显示屏突然亮起：请 47 号旅客登机。照片拍摄者正好站在 47 号座位旁。', note: '显示屏没有接入任何电源。' },
+        { id: 48, tag: '夜色', year: 1981, place: '黑水桥', title: '桥灯顺流而下', story: '桥上的灯一盏盏从灯杆上脱落，顺着河水漂走。照片里最后一盏灯照亮了一张漂浮的脸。', note: '警方记录中没有相关失踪案。' },
+        { id: 49, tag: '远方', year: 2005, place: '北境公路旅店', title: '地图上多出的小镇', story: '旅店墙上的地图一夜之间多出一个小镇。照片拍下后，小镇名称慢慢从纸上淡去。', note: '导航软件曾在同一晚短暂显示该地。' },
+        { id: 50, tag: '海边', year: 2017, place: '无名防波堤', title: '被海收藏的戒指', story: '他把戒指扔进海里，第二天在照片上看见它戴在一个陌生人的手上。陌生人站在他身后的浪花里。', note: '原始照片没有修图痕迹。' },
+        { id: 51, tag: '城市', year: 1995, place: '地铁施工口', title: '未开通的站名', story: '施工围挡后传来列车声。照片里临时墙上有站名牌，写着一个没人认识的城市。', note: '多年后新线开通，站名仍未出现。' },
+        { id: 52, tag: '山野', year: 2023, place: '白石山径', title: '雾中的餐铃', story: '雾里传来清脆餐铃，山径旁出现一张长桌的轮廓。照片只拍到一角桌布和一只倒扣的银杯。', note: '杯底刻着拍摄者的出生年月。' },
+        { id: 53, tag: '房间', year: 1965, place: '照相馆后室', title: '洗出来的陌生家庭', story: '顾客送来的是证件照底片，洗出来却是一张全家福。照片中每个人都看着空出来的位置。', note: '照相馆老板把它锁进抽屉，抽屉再也打不开。' },
+        { id: 54, tag: '车站', year: 2016, place: '环湖轻轨站', title: '站台上的白线', story: '白线之外没有轨道，乘客却都站得很整齐。照片里远处雾中亮起车头灯，像从湖面驶来。', note: '同一刻湖面监测到规律震动。' },
+        { id: 55, tag: '夜色', year: 1978, place: '天文台旧楼', title: '望远镜看见的房间', story: '望远镜没有对准天空，而是对准一间亮灯的卧室。照片里床头柜上放着同一台望远镜。', note: '天文台与那间房相距两千公里。' },
+        { id: 56, tag: '远方', year: 1992, place: '废弃边检站', title: '护照里的空白页', story: '护照每一页都盖满戳，唯独中间空白。照片拍下那页后，纸面浮出一座城的轮廓。', note: '轮廓与任何国界地图都不重合。' },
+        { id: 57, tag: '海边', year: 1960, place: '雾港灯船', title: '船舱里的钟摆', story: '灯船停泊无风海面，钟摆却剧烈摆动。照片中钟面没有指针，只有一根潮湿的头发。', note: '头发样本未能匹配任何船员。' },
+        { id: 58, tag: '城市', year: 2003, place: '旧电台录音室', title: '空麦克风', story: '录音室废弃后仍自动录音。照片里麦克风前没有人，磁带里却清楚说着：请别拍我。', note: '这句话的声纹与拍摄者相似。' },
+        { id: 59, tag: '山野', year: 1985, place: '断崖茶亭', title: '留给过路人的茶', story: '茶亭无人，壶里茶还热。照片中桌边有一枚湿杯印，像刚有人在按快门前起身离开。', note: '杯印里残留的茶香持续了一个月。' },
+        { id: 60, tag: '房间', year: 2013, place: '医院旧病房', title: '病历夹上的旅行章', story: '病历夹上盖着各地旅行章，病人却从未离开病房。照片拍下时，窗外正飘过一列海边小火车。', note: '病房位于九楼，窗外没有铁轨。' },
+        { id: 61, tag: '车站', year: 1974, place: '山口信号房', title: '红灯下的合影', story: '信号灯故障整夜显示红色。照片里值班员身后多出两个人，穿着上一代制服。', note: '两人的姓名出现在早期事故名单中。' },
+        { id: 62, tag: '夜色', year: 2008, place: '西码头仓门', title: '门缝里的雪', story: '夏夜，仓库门缝吹出雪。照片中雪地延伸到门后很远，像另一条冬天的街。', note: '门后实际只有三米深的储物间。' },
+        { id: 63, tag: '远方', year: 1988, place: '戈壁风井', title: '风里夹着照片', story: '风井喷出一叠照片，每张都是不同角度的同一条路。最后一张里，拍摄者正弯腰捡起第一张。', note: '档案编号从这里开始出现循环迹象。' },
+        { id: 64, tag: '海边', year: 2024, place: '东湾潮汐池', title: '小小的红椅子', story: '潮汐池中摆着一把红椅子，尺寸只够手掌大小。照片放大后，椅背上刻着一句话：别坐满整个世界。', note: '椅子随后被潮水带走，没有留下刮痕。' },
+        { id: 65, tag: '城市', year: 1976, place: '胜利照相馆', title: '多洗出来的一张', story: '顾客只拍了十二张，老板却洗出第十三张。照片中店门外站着明天才会来取件的人。', note: '次日那位顾客没有惊讶，只说自己迟到了。' },
+        { id: 66, tag: '山野', year: 2018, place: '枯井村后山', title: '井口望见星空', story: '白天从枯井往下看，能看见完整星空。照片中星星排列成一行字：请把盖子合上。', note: '井盖合上后，村里连续三夜无梦。' },
+        { id: 67, tag: '房间', year: 1998, place: '海关档案室', title: '封条自己开了', story: '封存三十年的档案袋自己裂开，掉出这张照片。照片里每个抽屉都贴着同一个姓名。', note: '档案室从未收录过该姓名。' },
+        { id: 68, tag: '车站', year: 2007, place: '老港缆车站', title: '向下开的缆车', story: '缆车线路通向山顶，可照片里车厢正向地底驶去。售票员说，那是给不愿上山的人准备的。', note: '缆车票背面印着地下站台示意图。' },
+        { id: 69, tag: '夜色', year: 1967, place: '旧钟表铺', title: '停在同一秒', story: '店里所有钟都停在 02:17。照片里唯一走动的是橱窗倒影里的钟，秒针越来越快。', note: '拍摄者的手表从此每天慢 17 秒。' },
+        { id: 70, tag: '远方', year: 2011, place: '海拔 4300 营地', title: '帐篷外的台阶', story: '营地建在碎石坡上，夜里帐篷外出现一段向上延伸的石阶。照片只拍到前七级，第八级在云里。', note: '无人敢上去，但每晚石阶都会多一级。' },
+        { id: 71, tag: '海边', year: 1981, place: '旧盐仓', title: '盐堆里的船票', story: '盐堆深处埋着一张干净船票。照片里票面目的地不是港口，而是一串很像心跳的波形。', note: '把波形转成声音后，是一声轻笑。' },
+        { id: 72, tag: '城市', year: 2019, place: '云厦 52 层', title: '窗外的低楼', story: '五十二层窗外出现一排低矮平房，烟囱冒着白烟。照片拍完后，玻璃上留下手掌大小的煤灰印。', note: '那片平房在城市早期规划图里存在过。' },
+        { id: 73, tag: '山野', year: 1973, place: '旧林场食堂', title: '黑板上的菜单', story: '食堂停用后，黑板每天更新菜单。照片中今日菜名是所有伐木工年轻时最爱吃的东西。', note: '没有粉笔灰，字迹像从木板内部长出来。' },
+        { id: 74, tag: '房间', year: 2021, place: '独居画室', title: '画布后的门铃', story: '画家听见画布后传来门铃声。照片里画布鼓起一块，像门后有人正把脸贴过来。', note: '他后来只画门，不再画人。' },
+        { id: 75, tag: '车站', year: 1986, place: '河西小站', title: '行李架上的月亮', story: '末班车空无一人，行李架上放着一轮小月亮。照片拍下后，车厢里所有影子都变浅了。', note: '同晚真实月亮被云遮住，没有出现。' },
+        { id: 76, tag: '夜色', year: 1993, place: '旧水族馆门口', title: '玻璃后的街灯', story: '水族馆闭馆多年，门内水箱却映出一排街灯。照片里街灯一盏盏亮起，像有人从水里回家。', note: '现场玻璃干燥，内部没有水。' },
+        { id: 77, tag: '远方', year: 2002, place: '南端航标岛', title: '每天漂近一米的房子', story: '岛上没有房子，海面远处却漂着一栋亮灯木屋。照片连续拍了七天，木屋每天靠近一米。', note: '第八天大雾，木屋和拍摄者同时失踪三小时。' },
+        { id: 78, tag: '海边', year: 1978, place: '月牙湾', title: '海图上的红线', story: '老人说红线标的是一条只能在退潮时走的路。照片里红线延伸进海里，尽头有一盏台灯。', note: '台灯灯罩内写着拍摄日期。' },
+        { id: 79, tag: '城市', year: 2006, place: '中央图书馆地下层', title: '借不走的相册', story: '相册登记号存在，书架上却一直找不到。照片拍到它躺在归还箱底，翻开的那页是读者童年的客厅。', note: '读者确认自己从未拍过那张照片。' },
+        { id: 80, tag: '山野', year: 1999, place: '石拱古道', title: '拱门后的夏天', story: '穿过石拱门是冬山，照片里却是一片盛夏麦田。向导说有些门只给相机开。', note: '相机内部温度在快门瞬间升高了十度。' },
+        { id: 81, tag: '房间', year: 1980, place: '港务局会议室', title: '缺席者的椅子', story: '会议记录显示九人到场，照片里有十把椅子。空椅背后墙上，挂着一件还在滴水的外套。', note: '那件外套后来没有在现场找到。' },
+        { id: 82, tag: '车站', year: 2014, place: '南山索道站', title: '票夹里的山风', story: '票夹一打开就吹出山风，夹层里藏着这张照片。照片中的索道车厢写着：只到昨天。', note: '售票系统显示同号票已在前一天使用。' },
+        { id: 83, tag: '夜色', year: 1971, place: '印刷厂后巷', title: '铅字排成的名字', story: '废铅字散落满地，却自然排成一个名字。照片拍完，名字变成另一串字：别叫醒他。', note: '两串名字都没有户籍记录。' },
+        { id: 84, tag: '远方', year: 1997, place: '无人气象站', title: '风速表上的留言', story: '风速表停在零，纸条却被风压在指针下。照片能看清纸条：我经过这里时，风也停下来听。', note: '纸条纸质为车票背面。' },
+        { id: 85, tag: '海边', year: 2010, place: '礁石救生亭', title: '救生圈上的房号', story: '救生圈写着一个宾馆房号。工作人员按号查找，发现房间窗外正对这片海，住客已经退房十年。', note: '房间登记本少了一页。' },
+        { id: 86, tag: '城市', year: 1985, place: '旧日报社暗房', title: '新闻还没发生', story: '暗房里洗出的照片刊登了一场尚未发生的火灾。编辑没有发表，三天后火灾按照片角度发生。', note: '原底片被剪掉一角，像有人不想让画面完整。' },
+        { id: 87, tag: '山野', year: 2016, place: '落星湖', title: '湖底的邮筒', story: '无人机照片显示湖底有一只红邮筒。潜水员下去时只摸到冰冷铁皮，里面塞满空信封。', note: '所有信封都贴着湖面的倒影。' },
+        { id: 88, tag: '房间', year: 2001, place: '铁路家属楼', title: '窗台上的车票灰', story: '窗台常出现细灰，像烧过的车票。照片里灰烬排列出一条路线，终点是早已废止的家乡站。', note: '住户每年同一天都会闻到煤烟味。' },
+        { id: 89, tag: '车站', year: 1979, place: '边城客运站', title: '没上车的人名单', story: '站长在墙上贴出失物招领名单，名单标题却是没上车的人。照片里第一行正是拍摄者姓名。', note: '他最终没有坐那班车。那班车也没有抵达。' },
+        { id: 90, tag: '夜色', year: 2020, place: '高架桥下', title: '落在地上的星星', story: '桥下地面散着细小亮点，像星星掉下来。照片里有人用粉笔把它们连成一张回家的地图。', note: '亮点天亮后变成普通玻璃。' },
+        { id: 91, tag: '远方', year: 1962, place: '旧航海学校', title: '罗盘里的教室', story: '罗盘玻璃下浮现一间教室，黑板写着当天海况。照片拍下后，所有学生都听见很远的上课铃。', note: '学校档案称那天因台风停课。' },
+        { id: 92, tag: '海边', year: 1991, place: '海鸥湾旧栈道', title: '回声比声音先到', story: '他喊出名字前，栈道尽头先传来回声。照片中远处站着一个举手的人，像替他把声音还回来。', note: '声学记录显示回声提前了 1.8 秒。' },
+        { id: 93, tag: '城市', year: 2015, place: '旧钟楼电梯井', title: '向上寄信', story: '电梯井底有一只邮箱，投递口朝天。照片里有信正从上方落下，信封写着：给未来的低处。', note: '信封没有打开权限，纸张异常坚硬。' },
+        { id: 94, tag: '山野', year: 1987, place: '三岔杉林', title: '路牌全部指向此地', story: '不论从哪条路来，路牌最后都指回这片空地。照片中空地中央插着一把铲子，铲柄还温热。', note: '没有人挖过，地下却传来空洞回声。' },
+        { id: 95, tag: '房间', year: 1974, place: '疗养院阅览室', title: '报纸上的明天', story: '阅览室报纸日期总是比今天多一天。照片拍下头版时，标题被人用红笔圈出：别相信天气。', note: '第二天暴雨，天气预报仍写晴。' },
+        { id: 96, tag: '车站', year: 2009, place: '云端观景台', title: '售票窗口里的海拔', story: '观景台售票窗口里贴着不同海拔的价格。照片中最高一栏写着：到达以后请忘记来路。', note: '买过最高票的人都只记得下山。' },
+        { id: 97, tag: '夜色', year: 1982, place: '旧矿灯房', title: '没人领取的灯', story: '灯房管理员每天少一盏灯，又每天多回来一盏。照片里墙上挂满未登记的名字，像灯自己有了主人。', note: '灯芯燃烧后留下蓝色灰。' },
+        { id: 98, tag: '远方', year: 2018, place: '北线无人服务区', title: '自动咖啡机的照片', story: '咖啡机吐出的不是杯子，而是一张湿热照片。照片里服务区灯亮着，柜台后有人正准备第二杯。', note: '机器水箱是空的，照片却有咖啡香。' },
+        { id: 99, tag: '海边', year: 1964, place: '旧船员公寓', title: '阳台上的航线', story: '阳台晾衣绳上夹着一张航线图。照片里图纸边缘湿了一圈，像刚从某个归来的口袋里取出。', note: '航线穿过陆地，终点标在公寓楼梯间。' },
+        { id: 100, tag: '城市', year: 2026, place: '无名展厅', title: '第一百张照片', story: '展厅最后一面墙空着，直到有人走近，玻璃里慢慢显出他的倒影。标签写着：这张照片正在等它的故事。', note: '如果你在这里停留足够久，档案馆会把你也记进去。' }
+      ];
+
+      const tags = ['全部', ...Array.from(new Set(photos.map((item) => item.tag)))];
+      let activeTag = '全部';
+      let activeList = photos.slice();
+      let currentIndex = 0;
+
+      const grid = document.getElementById('grid');
+      const filters = document.getElementById('filters');
+      const searchInput = document.getElementById('searchInput');
+      const shownCount = document.getElementById('shownCount');
+      const empty = document.getElementById('empty');
+      const modal = document.getElementById('modal');
+      const modalImage = document.getElementById('modalImage');
+      const modalKicker = document.getElementById('modalKicker');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalMeta = document.getElementById('modalMeta');
+      const modalStory = document.getElementById('modalStory');
+      const modalNote = document.getElementById('modalNote');
+
+      function imageUrl(item, w = 900, h = 1200) {
+        return `https://picsum.photos/seed/photo-story-${String(item.id).padStart(3, '0')}/${w}/${h}`;
+      }
+
+      function textForSearch(item) {
+        return `${item.id} ${item.tag} ${item.year} ${item.place} ${item.title} ${item.story} ${item.note}`.toLowerCase();
+      }
+
+      function renderFilters() {
+        filters.innerHTML = tags
+          .map((tag) => `<button class="chip ${tag === activeTag ? 'active' : ''}" type="button" data-tag="${tag}">${tag}</button>`)
+          .join('');
+      }
+
+      function applyFilters() {
+        const query = searchInput.value.trim().toLowerCase();
+        activeList = photos.filter((item) => {
+          const byTag = activeTag === '全部' || item.tag === activeTag;
+          const bySearch = !query || textForSearch(item).includes(query);
+          return byTag && bySearch;
+        });
+
+        shownCount.textContent = activeList.length;
+        empty.style.display = activeList.length ? 'none' : 'block';
+        renderGrid();
+        window.updateUniverseVisibility?.();
+      }
+
+      function renderGrid() {
+        grid.innerHTML = activeList
+          .map((item, index) => {
+            const id = String(item.id).padStart(3, '0');
+            return `
+              <article class="photo-card" tabindex="0" role="button" aria-label="打开 ${item.title}" data-index="${index}">
+                <img loading="lazy" src="${imageUrl(item, 640, 900)}" alt="${item.title}" />
+                <div class="card-copy">
+                  <div class="kicker">${id} · ${item.year} · ${item.tag}</div>
+                  <h2>${item.title}</h2>
+                  <p>${item.story}</p>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      function openItem(index) {
+        if (!activeList.length) return;
+        currentIndex = (index + activeList.length) % activeList.length;
+        const item = activeList[currentIndex];
+        modalImage.src = imageUrl(item, 1200, 1500);
+        modalImage.alt = item.title;
+        modalKicker.textContent = `${String(item.id).padStart(3, '0')} · ${item.tag}`;
+        modalTitle.textContent = item.title;
+        modalMeta.innerHTML = `
+          <span class="pill">${item.year}</span>
+          <span class="pill">${item.place}</span>
+          <span class="pill">${item.tag}</span>
+        `;
+        modalStory.textContent = item.story;
+        modalNote.textContent = item.note;
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      function copyStory() {
+        const item = activeList[currentIndex];
+        if (!item) return;
+        const text = `《${item.title}》\n${item.year} · ${item.place}\n\n${item.story}\n\n${item.note}`;
+        navigator.clipboard?.writeText(text);
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = '已复制';
+        setTimeout(() => (btn.textContent = '复制故事'), 1200);
+      }
+
+      filters.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-tag]');
+        if (!button) return;
+        activeTag = button.dataset.tag;
+        renderFilters();
+        applyFilters();
+      });
+
+      grid.addEventListener('click', (event) => {
+        const card = event.target.closest('.photo-card');
+        if (card) openItem(Number(card.dataset.index));
+      });
+
+      grid.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        const card = event.target.closest('.photo-card');
+        if (!card) return;
+        event.preventDefault();
+        openItem(Number(card.dataset.index));
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+      document.getElementById('clearBtn').addEventListener('click', () => {
+        searchInput.value = '';
+        activeTag = '全部';
+        renderFilters();
+        applyFilters();
+      });
+      document.getElementById('randomBtn').addEventListener('click', () => {
+        if (!activeList.length) return;
+        openItem(Math.floor(Math.random() * activeList.length));
+      });
+      document.getElementById('closeBtn').addEventListener('click', closeModal);
+      document.getElementById('prevBtn').addEventListener('click', () => openItem(currentIndex - 1));
+      document.getElementById('nextBtn').addEventListener('click', () => openItem(currentIndex + 1));
+      document.getElementById('copyBtn').addEventListener('click', copyStory);
+      modal.addEventListener('click', (event) => {
+        if (event.target === modal) closeModal();
+      });
+      window.addEventListener('keydown', (event) => {
+        if (!modal.classList.contains('open')) return;
+        if (event.key === 'Escape') closeModal();
+        if (event.key === 'ArrowLeft') openItem(currentIndex - 1);
+        if (event.key === 'ArrowRight') openItem(currentIndex + 1);
+      });
+
+      function openPhoto(item) {
+        const visibleIndex = activeList.findIndex((candidate) => candidate.id === item.id);
+        if (visibleIndex >= 0) {
+          openItem(visibleIndex);
+          return;
+        }
+        activeTag = '全部';
+        searchInput.value = '';
+        renderFilters();
+        applyFilters();
+        openItem(photos.findIndex((candidate) => candidate.id === item.id));
+      }
+
+      function setupStoryUniverse() {
+        const canvas = document.getElementById('universeCanvas');
+        const loading = document.getElementById('loadingScreen');
+        const hover = document.getElementById('hoverPreview');
+        const hoverImage = document.getElementById('hoverImage');
+        const hoverKicker = document.getElementById('hoverKicker');
+        const hoverTitle = document.getElementById('hoverTitle');
+        const hoverPlace = document.getElementById('hoverPlace');
+        const legend = document.getElementById('cosmosLegend');
+        const realTimeLabel = document.getElementById('realTimeLabel');
+        const scaleReadout = document.getElementById('scaleReadout');
+        const colors = {
+          海边: '#bdefff',
+          城市: '#fff0bd',
+          山野: '#d8f5d4',
+          房间: '#e7d9ff',
+          车站: '#ffe0c8',
+          夜色: '#cfd9ff',
+          远方: '#ffd4df'
+        };
+
+        legend.innerHTML = Object.entries(colors)
+          .map(([tag, color]) => `<div class="legend-row"><span class="legend-dot" style="color:${color};background:${color}"></span>${tag}</div>`)
+          .join('');
+
+        import('https://unpkg.com/three@0.160.0/build/three.module.js')
+          .then((THREE) => {
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x02030a, 0.0002);
+
+            const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 12000);
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x02030a, 1);
+
+            const root = new THREE.Group();
+            scene.add(root);
+
+            const starTexture = makeStarTexture(THREE);
+            const galaxy = createGalaxyStars(THREE, starTexture, mulberry32(31337), 88000);
+            const farStars = createDistantStars(THREE, starTexture, mulberry32(99191), 12000);
+            const foregroundStars = createForegroundStarfield(THREE, starTexture, mulberry32(20260701), 3200);
+            const coreGlow = createCoreGlow(THREE);
+            const nebulae = createCinematicNebulae(THREE, mulberry32(70013));
+            const darkRifts = createDarkRifts(THREE, mulberry32(88031));
+            const cosmicWeb = createCosmicWeb(THREE, mulberry32(45121));
+            const distantGalaxies = createDistantGalaxies(THREE, mulberry32(62024));
+            const cinematicFlares = createCinematicFlares(THREE, mulberry32(93017));
+            const scientificUniverse = createScientificUniverse(THREE, starTexture);
+            scene.add(farStars);
+            scene.add(foregroundStars);
+            root.add(coreGlow);
+            root.add(nebulae);
+            root.add(distantGalaxies);
+            root.add(galaxy);
+            root.add(darkRifts);
+            root.add(cosmicWeb);
+            root.add(cinematicFlares);
+            root.add(scientificUniverse.group);
+            if (scaleReadout) {
+              scaleReadout.textContent = scientificUniverse.summary;
+            }
+
+            const glowTexture = makeGlowTexture(THREE);
+            const storyGroup = new THREE.Group();
+            root.add(storyGroup);
+            const sprites = photos.map((item, index) => {
+              const pos = positionForPhoto(item, index);
+              const material = new THREE.SpriteMaterial({
+                map: glowTexture,
+                color: new THREE.Color(colors[item.tag] || '#ffd27a'),
+                transparent: true,
+                opacity: 0.82,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+              });
+              const sprite = new THREE.Sprite(material);
+              sprite.position.set(pos.x, pos.y, pos.z);
+              const scale = item.id === 100 ? 22 : 11 + (item.id % 9) * 0.9;
+              sprite.scale.set(scale, scale, 1);
+              sprite.renderOrder = 5;
+              sprite.userData = { item, baseScale: scale };
+              storyGroup.add(sprite);
+              return sprite;
+            });
+
+            const raycaster = new THREE.Raycaster();
+            const pointer = new THREE.Vector2(99, 99);
+            const keys = new Set();
+            let hoverSprite = null;
+            let selectedSprite = null;
+            let yaw = 0.2;
+            let pitch = 0.18;
+            let distance = 1750;
+            let target = new THREE.Vector3(0, 0, 0);
+            let dragging = false;
+            let dragStartX = 0;
+            let dragStartY = 0;
+            let suppressClick = false;
+            let lastX = 0;
+            let lastY = 0;
+
+            function updateCamera() {
+              const cp = Math.cos(pitch);
+              camera.position.set(
+                target.x + Math.sin(yaw) * cp * distance,
+                target.y + Math.sin(pitch) * distance,
+                target.z + Math.cos(yaw) * cp * distance
+              );
+              camera.lookAt(target);
+            }
+            updateCamera();
+
+            window.updateUniverseVisibility = () => {
+              const visible = new Set(activeList.map((item) => item.id));
+              sprites.forEach((sprite) => {
+                sprite.visible = visible.has(sprite.userData.item.id);
+              });
+            };
+            window.updateUniverseVisibility();
+
+            function setPointer(event) {
+              pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
+              pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            }
+
+            canvas.addEventListener('pointerdown', (event) => {
+              dragging = true;
+              dragStartX = event.clientX;
+              dragStartY = event.clientY;
+              suppressClick = false;
+              lastX = event.clientX;
+              lastY = event.clientY;
+              canvas.setPointerCapture?.(event.pointerId);
+            });
+
+            canvas.addEventListener('pointermove', (event) => {
+              setPointer(event);
+              if (!dragging) return;
+              const dx = event.clientX - lastX;
+              const dy = event.clientY - lastY;
+              if (Math.abs(event.clientX - dragStartX) + Math.abs(event.clientY - dragStartY) > 8) {
+                suppressClick = true;
+              }
+              yaw -= dx * 0.0032;
+              pitch = clamp(pitch + dy * 0.0024, -1.15, 1.15);
+              lastX = event.clientX;
+              lastY = event.clientY;
+              updateCamera();
+            });
+
+            canvas.addEventListener('pointerup', (event) => {
+              dragging = false;
+              canvas.releasePointerCapture?.(event.pointerId);
+            });
+
+            canvas.addEventListener('click', () => {
+              if (suppressClick) {
+                suppressClick = false;
+                return;
+              }
+              if (!hoverSprite) return;
+              focusSprite(hoverSprite);
+              openPhoto(hoverSprite.userData.item);
+            });
+
+            canvas.addEventListener('wheel', (event) => {
+              event.preventDefault();
+              distance = clamp(distance + event.deltaY * 1.2, 360, 3800);
+              updateCamera();
+            }, { passive: false });
+
+            window.addEventListener('keydown', (event) => {
+              if (event.key.toLowerCase() === 'h') {
+                document.body.classList.toggle('ui-hidden');
+                return;
+              }
+              keys.add(event.code);
+            });
+
+            window.addEventListener('keyup', (event) => keys.delete(event.code));
+
+            window.addEventListener('resize', () => {
+              camera.aspect = window.innerWidth / window.innerHeight;
+              camera.updateProjectionMatrix();
+              renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            function focusSprite(sprite) {
+              selectedSprite = sprite;
+              const world = new THREE.Vector3();
+              sprite.getWorldPosition(world);
+              target.lerp(world, 0.72);
+              distance = clamp(distance * 0.72, 520, 1800);
+              updateCamera();
+            }
+
+            function updateHover() {
+              raycaster.setFromCamera(pointer, camera);
+              const hits = raycaster.intersectObjects(sprites.filter((sprite) => sprite.visible), false);
+              const next = hits[0]?.object || null;
+              if (next !== hoverSprite) {
+                hoverSprite = next;
+                if (hoverSprite) {
+                  const item = hoverSprite.userData.item;
+                  hoverImage.src = imageUrl(item, 420, 260);
+                  hoverImage.alt = item.title;
+                  hoverKicker.textContent = `${String(item.id).padStart(3, '0')} · ${item.tag} · ${item.year}`;
+                  hoverTitle.textContent = item.title;
+                  hoverPlace.textContent = item.place;
+                  hover.style.display = 'block';
+                } else {
+                  hover.style.display = 'none';
+                }
+              }
+            }
+
+            function moveCamera(delta) {
+              const speed = delta * (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 620 : 360);
+              const forward = new THREE.Vector3();
+              camera.getWorldDirection(forward);
+              forward.y = 0;
+              forward.normalize();
+              const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize().multiplyScalar(-1);
+              const move = new THREE.Vector3();
+              if (keys.has('KeyW')) move.add(forward);
+              if (keys.has('KeyS')) move.sub(forward);
+              if (keys.has('KeyA')) move.sub(right);
+              if (keys.has('KeyD')) move.add(right);
+              if (keys.has('Space')) move.y += 1;
+              if (keys.has('ControlLeft') || keys.has('ControlRight')) move.y -= 1;
+              if (move.lengthSq() > 0) {
+                move.normalize().multiplyScalar(speed);
+                target.add(move);
+                updateCamera();
+              }
+            }
+
+            let last = performance.now();
+            let lastRealTimeLabelUpdate = 0;
+            function frame(now) {
+              const delta = Math.min(0.05, (now - last) / 1000);
+              last = now;
+              root.rotation.y += delta * 0.011;
+              galaxy.rotation.z += delta * 0.0018;
+              farStars.rotation.y -= delta * 0.003;
+              foregroundStars.rotation.y += delta * 0.014;
+              foregroundStars.rotation.x = Math.sin(now * 0.00009) * 0.035;
+              nebulae.rotation.y -= delta * 0.0045;
+              nebulae.rotation.z = Math.sin(now * 0.000055) * 0.055;
+              darkRifts.rotation.z += delta * 0.0022;
+              cosmicWeb.rotation.y += delta * 0.003;
+              distantGalaxies.rotation.y -= delta * 0.002;
+              cinematicFlares.rotation.z = Math.sin(now * 0.00007) * 0.025;
+              galaxy.material.uniforms.uTime.value = now * 0.001;
+              farStars.material.uniforms.uTime.value = now * 0.001;
+              foregroundStars.material.uniforms.uTime.value = now * 0.001;
+              nebulae.children.forEach((sprite, index) => {
+                const base = sprite.userData.baseOpacity;
+                sprite.material.opacity = base * (0.88 + Math.sin(now * 0.00022 + index * 1.7) * 0.12);
+              });
+              darkRifts.children.forEach((sprite, index) => {
+                const base = sprite.userData.baseOpacity;
+                sprite.material.opacity = base * (0.9 + Math.sin(now * 0.00018 + index) * 0.1);
+              });
+              cinematicFlares.children.forEach((sprite, index) => {
+                const base = sprite.userData.baseOpacity;
+                sprite.material.opacity = base * (0.82 + Math.sin(now * 0.00031 + index * 2.3) * 0.18);
+              });
+              const realDate = new Date();
+              scientificUniverse.update(delta, now, realDate);
+              if (realTimeLabel && now - lastRealTimeLabelUpdate > 250) {
+                realTimeLabel.textContent = formatRealTime(realDate);
+                lastRealTimeLabelUpdate = now;
+              }
+              storyGroup.children.forEach((sprite, index) => {
+                const base = sprite.userData.baseScale;
+                const pulse = 1 + Math.sin(now * 0.0012 + index * 0.77) * 0.05;
+                const focus = sprite === hoverSprite || sprite === selectedSprite ? 2.35 : 1;
+                sprite.scale.setScalar(base * pulse * focus);
+              });
+              updateHover();
+              moveCamera(delta);
+              renderer.render(scene, camera);
+              requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+            loading.classList.add('done');
+          })
+          .catch(() => {
+            loading.innerHTML = '<div>3D 星图载入失败。请确认浏览器可访问 Three.js CDN。</div>';
+          });
+      }
+
+      function positionForPhoto(item, index) {
+        const armCount = 4;
+        const arm = index % armCount;
+        const ring = Math.floor(index / armCount);
+        const radius = 260 + ring * 92 + (item.id % 7) * 13;
+        const twist = radius * 0.0049;
+        const angle = (arm / armCount) * Math.PI * 2 + twist + ((item.id * 47) % 100) / 100 * 0.38;
+        const y = (((item.year % 37) / 36) - 0.5) * 480 + ((item.id % 5) - 2) * 20;
+        const scatter = ((item.id * 31) % 100) / 100 * 70 - 35;
+        return {
+          x: Math.cos(angle) * (radius + scatter),
+          y,
+          z: Math.sin(angle) * (radius + scatter)
+        };
+      }
+
+      function makeGlowTexture(THREE) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+        gradient.addColorStop(0, 'rgba(255,255,255,1)');
+        gradient.addColorStop(0.14, 'rgba(255,255,245,.88)');
+        gradient.addColorStop(0.34, 'rgba(202,222,255,.26)');
+        gradient.addColorStop(1, 'rgba(202,222,255,0)');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, 128, 128);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function makeStarTexture(THREE) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 64;
+        canvas.height = 64;
+        const ctx = canvas.getContext('2d');
+        const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        gradient.addColorStop(0, 'rgba(255,255,255,1)');
+        gradient.addColorStop(0.16, 'rgba(255,255,255,.9)');
+        gradient.addColorStop(0.42, 'rgba(255,255,255,.16)');
+        gradient.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, 64, 64);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function createStarMaterial(THREE, texture, opacity) {
+        return new THREE.ShaderMaterial({
+          uniforms: { uTexture: { value: texture }, uTime: { value: 0 }, uOpacity: { value: opacity } },
+          vertexShader: `
+            attribute vec3 color;
+            attribute float aSize;
+            attribute float aSeed;
+            varying vec3 vColor;
+            varying float vSeed;
+            void main() {
+              vColor = color;
+              vSeed = aSeed;
+              vec4 mv = modelViewMatrix * vec4(position, 1.0);
+              gl_PointSize = clamp(aSize * (820.0 / max(180.0, -mv.z)), 0.42, 7.5);
+              gl_Position = projectionMatrix * mv;
+            }
+          `,
+          fragmentShader: `
+            uniform sampler2D uTexture;
+            uniform float uTime;
+            uniform float uOpacity;
+            varying vec3 vColor;
+            varying float vSeed;
+            void main() {
+              vec4 tex = texture2D(uTexture, gl_PointCoord);
+              float twinkle = 0.88 + 0.12 * sin(uTime * (0.45 + fract(vSeed * 7.1)) + vSeed * 19.0);
+              gl_FragColor = vec4(vColor * twinkle, tex.a * uOpacity);
+            }
+          `,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+      }
+
+      function createGalaxyStars(THREE, texture, rand, count) {
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        const sizes = new Float32Array(count);
+        const seeds = new Float32Array(count);
+        const color = new THREE.Color();
+        const armCount = 4;
+
+        for (let i = 0; i < count; i++) {
+          const inBulge = rand() < 0.16;
+          const radius = inBulge ? Math.pow(rand(), 2.2) * 720 : 160 + Math.pow(rand(), 1.35) * 3550;
+          const arm = Math.floor(rand() * armCount);
+          const twist = radius * 0.0046;
+          const armSpread = randNormal(rand) * (0.045 + radius / 8200);
+          const angle = (arm / armCount) * Math.PI * 2 + twist + armSpread;
+          const diskThickness = inBulge ? 170 : 18 + radius * 0.028;
+          const y = randNormal(rand) * diskThickness;
+          const radialJitter = randNormal(rand) * (inBulge ? 110 : 30 + radius * 0.018);
+          const r = radius + radialJitter;
+          positions[i * 3] = Math.cos(angle) * r;
+          positions[i * 3 + 1] = y;
+          positions[i * 3 + 2] = Math.sin(angle) * r;
+
+          const laneWave = Math.sin(angle * 2.1 + radius * 0.0022) * (16 + radius * 0.01);
+          const laneWidth = 18 + radius * 0.007;
+          const lane = Math.exp(-Math.pow((y - laneWave) / laneWidth, 2));
+          let brightness = (0.12 + Math.pow(rand(), 3.8) * 1.85) * (inBulge ? 1.18 : 1);
+          if (rand() < lane * 0.72 && radius < 2850) brightness *= 0.16;
+          if (rand() < 0.006) brightness *= 2.6;
+
+          stellarColor(THREE, color, rand(), radius, inBulge);
+          colors[i * 3] = color.r * brightness;
+          colors[i * 3 + 1] = color.g * brightness;
+          colors[i * 3 + 2] = color.b * brightness;
+          sizes[i] = (rand() < 0.012 ? 7.5 + rand() * 7.5 : 1.1 + Math.pow(rand(), 2.6) * 4.2);
+          seeds[i] = rand();
+        }
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+        geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+        const material = createStarMaterial(THREE, texture, 0.92);
+        const stars = new THREE.Points(geometry, material);
+        stars.frustumCulled = false;
+        return stars;
+      }
+
+      function createDistantStars(THREE, texture, rand, count) {
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        const sizes = new Float32Array(count);
+        const seeds = new Float32Array(count);
+        const color = new THREE.Color();
+        for (let i = 0; i < count; i++) {
+          const u = rand() * 2 - 1;
+          const theta = rand() * Math.PI * 2;
+          const radius = 4300 + rand() * 3900;
+          const flatBias = rand() < 0.28 ? 0.35 : 1;
+          const k = Math.sqrt(Math.max(0, 1 - u * u));
+          positions[i * 3] = Math.cos(theta) * k * radius;
+          positions[i * 3 + 1] = u * radius * flatBias;
+          positions[i * 3 + 2] = Math.sin(theta) * k * radius;
+          stellarColor(THREE, color, rand(), radius, false);
+          const brightness = 0.08 + Math.pow(rand(), 2.8) * 0.55;
+          colors[i * 3] = color.r * brightness;
+          colors[i * 3 + 1] = color.g * brightness;
+          colors[i * 3 + 2] = color.b * brightness;
+          sizes[i] = 0.9 + Math.pow(rand(), 3) * 3.8;
+          seeds[i] = rand();
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+        geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+        const stars = new THREE.Points(geometry, createStarMaterial(THREE, texture, 0.72));
+        stars.frustumCulled = false;
+        return stars;
+      }
+
+      function createForegroundStarfield(THREE, texture, rand, count) {
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        const sizes = new Float32Array(count);
+        const seeds = new Float32Array(count);
+        const color = new THREE.Color();
+
+        for (let i = 0; i < count; i++) {
+          const theta = rand() * Math.PI * 2;
+          const u = rand() * 2 - 1;
+          const k = Math.sqrt(Math.max(0, 1 - u * u));
+          const radius = 1350 + Math.pow(rand(), 0.55) * 4550;
+          const verticalStretch = rand() < 0.62 ? 0.48 : 1.25;
+          positions[i * 3] = Math.cos(theta) * k * radius;
+          positions[i * 3 + 1] = u * radius * verticalStretch + randNormal(rand) * 170;
+          positions[i * 3 + 2] = Math.sin(theta) * k * radius;
+          stellarColor(THREE, color, rand(), radius, false);
+          const brightness = 0.16 + Math.pow(rand(), 2.35) * 0.9;
+          colors[i * 3] = color.r * brightness;
+          colors[i * 3 + 1] = color.g * brightness;
+          colors[i * 3 + 2] = color.b * brightness;
+          sizes[i] = rand() < 0.028 ? 10 + rand() * 12 : 1.2 + Math.pow(rand(), 2) * 7.5;
+          seeds[i] = rand();
+        }
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+        geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+        const stars = new THREE.Points(geometry, createStarMaterial(THREE, texture, 0.58));
+        stars.frustumCulled = false;
+        return stars;
+      }
+
+      function createCinematicNebulae(THREE, rand) {
+        const group = new THREE.Group();
+        const textures = [11, 23, 37, 41, 59, 73].map((seed) => makeNebulaTexture(THREE, seed));
+        const palette = ['#5bbfff', '#8d6cff', '#ff6fbd', '#ffd36b', '#54ffe1', '#f4f7ff'];
+
+        for (let i = 0; i < 34; i++) {
+          const material = new THREE.SpriteMaterial({
+            map: textures[i % textures.length],
+            color: new THREE.Color(palette[i % palette.length]),
+            transparent: true,
+            opacity: 0.07 + rand() * 0.16,
+            depthWrite: false,
+            depthTest: false,
+            blending: THREE.AdditiveBlending
+          });
+          const sprite = new THREE.Sprite(material);
+          const radius = 720 + Math.pow(rand(), 0.72) * 4050;
+          const angle = rand() * Math.PI * 2;
+          const y = randNormal(rand) * 520 + Math.sin(angle * 2.0) * 170;
+          sprite.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+          const width = 760 + rand() * 2200;
+          const height = 360 + rand() * 1240;
+          sprite.scale.set(width, height, 1);
+          sprite.material.rotation = angle + randNormal(rand) * 0.65;
+          sprite.renderOrder = -1;
+          sprite.userData.baseOpacity = material.opacity;
+          group.add(sprite);
+        }
+
+        group.rotation.x = -0.08;
+        group.frustumCulled = false;
+        return group;
+      }
+
+      function createDarkRifts(THREE, rand) {
+        const group = new THREE.Group();
+        const textures = [101, 211, 307, 401].map((seed) => makeRiftTexture(THREE, seed));
+
+        for (let i = 0; i < 22; i++) {
+          const material = new THREE.SpriteMaterial({
+            map: textures[i % textures.length],
+            color: new THREE.Color(i % 2 ? '#020107' : '#05020a'),
+            transparent: true,
+            opacity: 0.08 + rand() * 0.13,
+            depthWrite: false,
+            depthTest: false,
+            blending: THREE.NormalBlending
+          });
+          const sprite = new THREE.Sprite(material);
+          const radius = 280 + Math.pow(rand(), 1.2) * 2700;
+          const angle = radius * 0.0047 + randNormal(rand) * 0.72 + (i / 22) * Math.PI * 2;
+          const y = randNormal(rand) * (70 + radius * 0.018);
+          sprite.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+          sprite.scale.set(680 + rand() * 1500, 80 + rand() * 260, 1);
+          sprite.material.rotation = angle + Math.PI / 2 + randNormal(rand) * 0.55;
+          sprite.renderOrder = 4;
+          sprite.userData.baseOpacity = material.opacity;
+          group.add(sprite);
+        }
+
+        group.frustumCulled = false;
+        return group;
+      }
+
+      function createCosmicWeb(THREE, rand) {
+        const nodes = [];
+        const colors = ['#66d8ff', '#9b8cff', '#ffd98a'];
+        for (let i = 0; i < 96; i++) {
+          const radius = 1350 + Math.pow(rand(), 0.68) * 4550;
+          const angle = rand() * Math.PI * 2;
+          const armBias = Math.sin(angle * 3 + radius * 0.002) * 0.22;
+          nodes.push({
+            x: Math.cos(angle + armBias) * radius,
+            y: randNormal(rand) * 720,
+            z: Math.sin(angle + armBias) * radius,
+            color: new THREE.Color(colors[i % colors.length])
+          });
+        }
+
+        const positions = [];
+        const lineColors = [];
+        for (let i = 0; i < nodes.length; i++) {
+          const distances = [];
+          for (let j = i + 1; j < nodes.length; j++) {
+            const dx = nodes[i].x - nodes[j].x;
+            const dy = nodes[i].y - nodes[j].y;
+            const dz = nodes[i].z - nodes[j].z;
+            const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (dist < 1450) distances.push([dist, j]);
+          }
+          distances.sort((a, b) => a[0] - b[0]);
+          distances.slice(0, 2).forEach(([dist, j]) => {
+            if (rand() > 0.38 + dist / 4200) return;
+            positions.push(nodes[i].x, nodes[i].y, nodes[i].z, nodes[j].x, nodes[j].y, nodes[j].z);
+            const intensity = 0.18 + (1 - dist / 1450) * 0.32;
+            lineColors.push(
+              nodes[i].color.r * intensity, nodes[i].color.g * intensity, nodes[i].color.b * intensity,
+              nodes[j].color.r * intensity, nodes[j].color.g * intensity, nodes[j].color.b * intensity
+            );
+          });
+        }
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.Float32BufferAttribute(lineColors, 3));
+        const material = new THREE.LineBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.24,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+        const web = new THREE.LineSegments(geometry, material);
+        web.frustumCulled = false;
+        web.renderOrder = -2;
+        return web;
+      }
+
+      function createDistantGalaxies(THREE, rand) {
+        const group = new THREE.Group();
+        const textures = [5, 17, 29, 43].map((seed) => makeDistantGalaxyTexture(THREE, seed));
+        const colors = ['#e9f3ff', '#ffe2a6', '#b9d8ff', '#ffd0f1'];
+
+        for (let i = 0; i < 11; i++) {
+          const material = new THREE.SpriteMaterial({
+            map: textures[i % textures.length],
+            color: new THREE.Color(colors[i % colors.length]),
+            transparent: true,
+            opacity: 0.2 + rand() * 0.22,
+            depthWrite: false,
+            depthTest: false,
+            blending: THREE.AdditiveBlending
+          });
+          const sprite = new THREE.Sprite(material);
+          const radius = 3300 + rand() * 4300;
+          const angle = rand() * Math.PI * 2;
+          const y = randNormal(rand) * 920;
+          sprite.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+          const width = 180 + rand() * 460;
+          const height = width * (0.18 + rand() * 0.22);
+          sprite.scale.set(width, height, 1);
+          sprite.material.rotation = rand() * Math.PI;
+          sprite.renderOrder = -3;
+          group.add(sprite);
+        }
+
+        group.frustumCulled = false;
+        return group;
+      }
+
+      function createCinematicFlares(THREE, rand) {
+        const group = new THREE.Group();
+        const texture = makeFlareTexture(THREE);
+        const colors = ['#cfe6ff', '#f5d37b', '#a3f5ff', '#ffd0fa'];
+
+        for (let i = 0; i < 10; i++) {
+          const material = new THREE.SpriteMaterial({
+            map: texture,
+            color: new THREE.Color(colors[i % colors.length]),
+            transparent: true,
+            opacity: 0.08 + rand() * 0.18,
+            depthWrite: false,
+            depthTest: false,
+            blending: THREE.AdditiveBlending
+          });
+          const sprite = new THREE.Sprite(material);
+          const radius = 760 + Math.pow(rand(), 0.8) * 3400;
+          const angle = rand() * Math.PI * 2;
+          const y = randNormal(rand) * 360;
+          sprite.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+          const width = 360 + rand() * 1080;
+          sprite.scale.set(width, 42 + rand() * 90, 1);
+          sprite.material.rotation = randNormal(rand) * 0.12;
+          sprite.userData.baseOpacity = material.opacity;
+          sprite.renderOrder = 1;
+          group.add(sprite);
+        }
+
+        group.frustumCulled = false;
+        return group;
+      }
+
+      function makeDistantGalaxyTexture(THREE, seed) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 96;
+        const ctx = canvas.getContext('2d');
+        const image = ctx.createImageData(canvas.width, canvas.height);
+        for (let y = 0; y < canvas.height; y++) {
+          for (let x = 0; x < canvas.width; x++) {
+            const dx = (x / canvas.width - 0.5) * 2;
+            const dy = (y / canvas.height - 0.5) * 2;
+            const r = Math.sqrt(dx * dx * 1.1 + dy * dy * 8.2);
+            const arm = Math.sin(Math.atan2(dy * 2.8, dx) * 2 + r * 8.0 + seed) * 0.22;
+            const core = Math.exp(-r * 5.8);
+            const disk = Math.max(0, 1 - r + arm) ** 2.4;
+            const dust = fbm2(dx * 5 + seed, dy * 4 - seed, 3);
+            const alpha = Math.max(0, Math.min(1, (core * 0.85 + disk * 0.48) * (0.72 + dust * 0.28)));
+            const warmth = Math.max(0, 1 - r);
+            const p = (y * canvas.width + x) * 4;
+            image.data[p] = 210 + warmth * 45;
+            image.data[p + 1] = 218 + warmth * 32;
+            image.data[p + 2] = 245;
+            image.data[p + 3] = Math.round(alpha * 255);
+          }
+        }
+        ctx.putImageData(image, 0, 0);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function makeFlareTexture(THREE) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 96;
+        const ctx = canvas.getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 48, 512, 48);
+        gradient.addColorStop(0, 'rgba(255,255,255,0)');
+        gradient.addColorStop(0.42, 'rgba(255,255,255,.08)');
+        gradient.addColorStop(0.5, 'rgba(255,255,255,.82)');
+        gradient.addColorStop(0.58, 'rgba(255,255,255,.08)');
+        gradient.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 34, 512, 28);
+        const radial = ctx.createRadialGradient(256, 48, 0, 256, 48, 62);
+        radial.addColorStop(0, 'rgba(255,255,255,.95)');
+        radial.addColorStop(0.16, 'rgba(255,255,255,.38)');
+        radial.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = radial;
+        ctx.fillRect(192, 0, 128, 96);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function createScientificUniverse(THREE, starTexture) {
+        const group = new THREE.Group();
+        const solarGroup = new THREE.Group();
+        const deepGroup = new THREE.Group();
+        group.add(solarGroup);
+        group.add(deepGroup);
+
+        solarGroup.rotation.x = -0.45;
+        solarGroup.rotation.z = 0.16;
+        solarGroup.position.set(-110, -40, 120);
+
+        const orbitObjects = [];
+        const spinObjects = [];
+        const sun = createBodyMesh(THREE, {
+          name: '太阳',
+          type: '恒星',
+          radiusKm: 696340,
+          rotationDays: 25.38,
+          axialTiltDeg: 7.25,
+          color: '#ffd36b',
+          visualRadius: 32
+        });
+        sun.mesh.userData.label = '太阳 · 半径 696,340 km · 自转约 25.38 天';
+        solarGroup.add(new THREE.AmbientLight(0x6f7d96, 0.34));
+        solarGroup.add(new THREE.PointLight(0xffefc0, 3.2, 0, 1.2));
+        solarGroup.add(sun.mesh);
+        spinObjects.push({ mesh: sun.mesh, rotationDays: 25.38, startDeg: 0 });
+
+        const sunHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: makeGlowTexture(THREE),
+          color: new THREE.Color('#ffd36b'),
+          transparent: true,
+          opacity: 0.28,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        }));
+        sunHalo.scale.set(128, 128, 1);
+        solarGroup.add(sunHalo);
+        solarGroup.add(makeLabelSprite(THREE, '太阳\n自转 25.38 天 · 倾角 7.25°', '#ffd36b', 1.15, new THREE.Vector3(0, 62, 0)));
+
+        const bodies = [
+          { name: '水星', type: '岩质行星', radiusKm: 2439.7, orbitAu: 0.387, periodDays: 87.969, rotationDays: 58.646, axialTiltDeg: 0.034, meanLongitudeDeg: 252.25084, color: '#b9aa92' },
+          { name: '金星', type: '岩质行星', radiusKm: 6051.8, orbitAu: 0.723, periodDays: 224.701, rotationDays: -243.025, axialTiltDeg: 177.36, meanLongitudeDeg: 181.97973, color: '#e7c478' },
+          { name: '地球', type: '岩质行星', radiusKm: 6371, orbitAu: 1, periodDays: 365.256, rotationDays: 23.9344696 / 24, axialTiltDeg: 23.44, meanLongitudeDeg: 100.46646, color: '#69b7ff' },
+          { name: '火星', type: '岩质行星', radiusKm: 3389.5, orbitAu: 1.524, periodDays: 686.98, rotationDays: 1.02595675, axialTiltDeg: 25.19, meanLongitudeDeg: 355.433, color: '#d47a52' },
+          { name: '谷神星', type: '矮行星', radiusKm: 473, orbitAu: 2.77, periodDays: 1680, rotationDays: 0.3781, axialTiltDeg: 4, meanLongitudeDeg: 95.989, color: '#c8c0b2' },
+          { name: '木星', type: '气态巨行星', radiusKm: 69911, orbitAu: 5.203, periodDays: 4332.59, rotationDays: 0.41354, axialTiltDeg: 3.13, meanLongitudeDeg: 34.351, color: '#e8c18d' },
+          { name: '土星', type: '气态巨行星', radiusKm: 58232, orbitAu: 9.537, periodDays: 10759, rotationDays: 0.444, axialTiltDeg: 26.73, meanLongitudeDeg: 50.077, color: '#e6d39b', ring: 'saturn' },
+          { name: '天王星', type: '冰巨行星', radiusKm: 25362, orbitAu: 19.191, periodDays: 30685, rotationDays: -0.71833, axialTiltDeg: 97.77, meanLongitudeDeg: 314.055, color: '#9fe4e5', ring: 'uranus' },
+          { name: '海王星', type: '冰巨行星', radiusKm: 24622, orbitAu: 30.07, periodDays: 60190, rotationDays: 0.67125, axialTiltDeg: 28.32, meanLongitudeDeg: 304.348, color: '#6f96ff' },
+          { name: '冥王星', type: '矮行星', radiusKm: 1188.3, orbitAu: 39.48, periodDays: 90560, rotationDays: -6.387, axialTiltDeg: 119.61, meanLongitudeDeg: 238.929, color: '#cdbca4' }
+        ];
+
+        bodies.forEach((body) => {
+          const orbitRadius = auToSceneRadius(body.orbitAu);
+          const pivot = new THREE.Group();
+          const bodyFrame = new THREE.Group();
+          bodyFrame.position.x = orbitRadius;
+          bodyFrame.rotation.z = degToRad(body.axialTiltDeg || 0);
+          const bodyMesh = createBodyMesh(THREE, body).mesh;
+          bodyFrame.add(bodyMesh);
+          pivot.add(bodyFrame);
+
+          const label = makeLabelSprite(
+            THREE,
+            `${body.name}\n公转 ${formatPeriod(body.periodDays)} · 倾角 ${formatDegrees(body.axialTiltDeg)}`,
+            body.color,
+            body.name === '地球' || body.name === '木星' ? 1 : 0.82,
+            new THREE.Vector3(orbitRadius, 24 + bodyMesh.userData.visualRadius, 0)
+          );
+          pivot.add(label);
+
+          if (body.name === '地球') {
+            const moonOrbitRadius = 27;
+            const moonOrbitFrame = new THREE.Group();
+            moonOrbitFrame.position.x = orbitRadius;
+            moonOrbitFrame.rotation.z = degToRad(5.145);
+            const moonPivot = new THREE.Group();
+            const moonFrame = new THREE.Group();
+            moonFrame.position.x = moonOrbitRadius;
+            moonFrame.rotation.z = degToRad(6.68);
+            const moonMesh = createBodyMesh(THREE, {
+              name: '月球',
+              type: '天然卫星',
+              radiusKm: 1737.4,
+              orbitKm: 384400,
+              periodDays: 27.321661,
+              rotationDays: 27.321661,
+              axialTiltDeg: 6.68,
+              color: '#d6dbe8',
+              visualRadius: 4.8
+            }).mesh;
+            moonFrame.add(moonMesh);
+            moonPivot.add(moonFrame);
+            moonPivot.add(makeLabelSprite(THREE, '月球\n绕地 27.32 天 · 同步自转', '#d6dbe8', 0.62, new THREE.Vector3(moonOrbitRadius, 14, 0)));
+            moonOrbitFrame.add(moonPivot);
+            pivot.add(moonOrbitFrame);
+            orbitObjects.push({ pivot: moonPivot, periodDays: 27.321661, startDeg: 218.316 });
+            spinObjects.push({ mesh: moonMesh, rotationDays: 27.321661, startDeg: 218.316 });
+          }
+
+          if (body.ring) {
+            const ring = new THREE.Mesh(
+              new THREE.RingGeometry(bodyMesh.userData.visualRadius * 1.55, bodyMesh.userData.visualRadius * (body.ring === 'saturn' ? 2.55 : 1.95), 128),
+              new THREE.MeshBasicMaterial({
+                map: makeRingTexture(THREE, body.ring),
+                color: new THREE.Color(body.ring === 'saturn' ? '#eadbaa' : '#bfeaff'),
+                transparent: true,
+                opacity: body.ring === 'saturn' ? 0.55 : 0.22,
+                side: THREE.DoubleSide,
+                depthWrite: false
+              })
+            );
+            ring.position.x = orbitRadius;
+            ring.rotation.x = Math.PI / 2.7;
+            ring.rotation.z = degToRad(body.axialTiltDeg || 0);
+            pivot.add(ring);
+          }
+
+          solarGroup.add(pivot);
+          orbitObjects.push({ pivot, periodDays: body.periodDays, startDeg: body.meanLongitudeDeg });
+          spinObjects.push({ mesh: bodyMesh, rotationDays: body.rotationDays, startDeg: body.meanLongitudeDeg || 0 });
+        });
+
+        solarGroup.add(createBeltParticles(THREE, 2.2, 3.2, 520, '#9f9581', 0.44));
+        solarGroup.add(createBeltParticles(THREE, 30, 50, 820, '#8fb7ff', 0.27));
+
+        const anchors = [
+          { name: '猎户座星云', type: '恒星诞生区', distanceLy: 1344, color: '#70d9ff', texture: makeNebulaTexture(THREE, 811), scale: [520, 360] },
+          { name: '银河系中心黑洞 Sgr A*', type: '超大质量黑洞', distanceLy: 26000, color: '#ffad5b', blackHole: true },
+          { name: '仙女座星系', type: '螺旋星系', distanceLy: 2540000, color: '#e6f1ff', texture: makeDistantGalaxyTexture(THREE, 917), scale: [540, 160] },
+          { name: '室女座星系团', type: '星系团', distanceLy: 54000000, color: '#c7b7ff', cluster: true },
+          { name: '可观测宇宙边界', type: '宇宙视界', distanceLy: 46500000000, color: '#8aa7ff', horizon: true }
+        ];
+
+        anchors.forEach((anchor, index) => {
+          const anchorGroup = createDeepSpaceAnchor(THREE, anchor, index);
+          deepGroup.add(anchorGroup);
+        });
+
+        return {
+          group,
+          summary: '太阳系以电脑当前真实日期定位：公转周期、自转周期、地球 23.44° 轴倾角、月球绕地周期和主要行星轴倾角均写入模型。为避免真实 1:1 尺度让画面空掉，距离和半径仍以对数压缩显示。',
+          update(delta, now, realDate) {
+            const realDays = daysSinceJ2000(realDate);
+            orbitObjects.forEach((object) => {
+              object.pivot.rotation.y = angleForCycle(realDays, object.periodDays, object.startDeg);
+            });
+            spinObjects.forEach((object) => {
+              object.mesh.rotation.y = angleForCycle(realDays, object.rotationDays, object.startDeg);
+            });
+            deepGroup.rotation.y -= delta * 0.002;
+            deepGroup.children.forEach((child, index) => {
+              child.rotation.y += delta * (0.001 + index * 0.00025);
+            });
+          }
+        };
+      }
+
+      function auToSceneRadius(au) {
+        return 72 + Math.log10(1 + au) * 720;
+      }
+
+      function lyToSceneRadius(lightYears) {
+        return 1380 + Math.log10(1 + lightYears) * 430;
+      }
+
+      function bodyRadiusToScene(radiusKm) {
+        return clamp(2.8 + Math.log10(radiusKm) * 2.25, 4.2, 31);
+      }
+
+      function makeBodyTexture(THREE, body) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const image = ctx.createImageData(canvas.width, canvas.height);
+        const seed = body.name.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0) * 0.013;
+
+        for (let y = 0; y < canvas.height; y++) {
+          const v = y / (canvas.height - 1);
+          const lat = (v - 0.5) * Math.PI;
+          for (let x = 0; x < canvas.width; x++) {
+            const u = x / (canvas.width - 1);
+            const lon = u * Math.PI * 2;
+            const color = bodySurfaceColor(body.name, u, v, lon, lat, seed, body.color);
+            const limbShade = 0.82 + 0.18 * Math.cos(lat) * (0.65 + 0.35 * Math.cos(lon - 0.8));
+            const p = (y * canvas.width + x) * 4;
+            image.data[p] = clamp(color.r * limbShade, 0, 255);
+            image.data[p + 1] = clamp(color.g * limbShade, 0, 255);
+            image.data[p + 2] = clamp(color.b * limbShade, 0, 255);
+            image.data[p + 3] = 255;
+          }
+        }
+
+        ctx.putImageData(image, 0, 0);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function bodySurfaceColor(name, u, v, lon, lat, seed, fallback) {
+        const band = Math.sin(v * Math.PI * 24 + fbm2(u * 7 + seed, v * 4 - seed, 4) * 4);
+        const fine = fbm2(u * 28 + seed, v * 14 - seed, 4);
+        const broad = fbm2(u * 5 + seed, v * 3 - seed, 5);
+        const polar = smoothstep(0.72, 0.93, Math.abs(v - 0.5) * 2);
+
+        if (name === '太阳') {
+          const flare = fbm2(u * 18 + seed, v * 12 - seed, 5);
+          return mixRgb({ r: 255, g: 168, b: 42 }, { r: 255, g: 244, b: 132 }, 0.35 + flare * 0.65);
+        }
+
+        if (name === '水星') {
+          const crater = craterField(u, v, seed, 26);
+          const base = 132 + broad * 52 - crater * 54;
+          return { r: base + 12, g: base + 5, b: base - 8 };
+        }
+
+        if (name === '金星') {
+          const swirl = Math.sin(lon * 3.2 + broad * 8 + Math.sin(lat * 4) * 1.8);
+          return mixRgb({ r: 194, g: 138, b: 63 }, { r: 255, g: 226, b: 132 }, 0.45 + swirl * 0.18 + fine * 0.25);
+        }
+
+        if (name === '地球') {
+          const landMask = smoothstep(0.48, 0.64, broad + Math.sin(lon * 2.1 + lat * 1.7) * 0.12);
+          const desert = smoothstep(0.58, 0.78, fbm2(u * 9 - seed, v * 5 + seed, 3));
+          let color = landMask > 0.5
+            ? mixRgb({ r: 42, g: 112, b: 55 }, { r: 190, g: 142, b: 74 }, desert)
+            : mixRgb({ r: 12, g: 52, b: 116 }, { r: 38, g: 128, b: 190 }, fine);
+          const cloud = smoothstep(0.62, 0.86, fbm2(u * 18 + seed, v * 9 - seed, 5) + Math.sin(lon * 5 + lat * 3) * 0.08);
+          color = mixRgb(color, { r: 245, g: 250, b: 255 }, cloud * 0.44);
+          return mixRgb(color, { r: 248, g: 252, b: 255 }, polar * 0.75);
+        }
+
+        if (name === '火星') {
+          const dark = smoothstep(0.52, 0.76, broad + Math.sin(lon * 2.7) * 0.09);
+          let color = mixRgb({ r: 190, g: 86, b: 46 }, { r: 96, g: 55, b: 43 }, dark);
+          color = mixRgb(color, { r: 238, g: 202, b: 166 }, polar * 0.7);
+          return color;
+        }
+
+        if (name === '谷神星') {
+          const crater = craterField(u, v, seed, 18);
+          const base = 128 + fine * 42 - crater * 45;
+          return { r: base + 8, g: base + 5, b: base };
+        }
+
+        if (name === '木星') {
+          const stripe = 0.5 + 0.5 * Math.sin(v * Math.PI * 28 + broad * 6);
+          let color = mixRgb({ r: 139, g: 89, b: 58 }, { r: 239, g: 206, b: 154 }, stripe);
+          const spot = ellipticalSpot(u, v, 0.66, 0.56, 0.07, 0.035);
+          color = mixRgb(color, { r: 194, g: 73, b: 45 }, spot);
+          return color;
+        }
+
+        if (name === '土星') {
+          const stripe = 0.5 + 0.5 * Math.sin(v * Math.PI * 22 + broad * 3.5);
+          return mixRgb({ r: 176, g: 146, b: 86 }, { r: 238, g: 218, b: 159 }, stripe);
+        }
+
+        if (name === '天王星') {
+          const subtle = 0.5 + band * 0.08 + fine * 0.18;
+          return mixRgb({ r: 113, g: 209, b: 216 }, { r: 198, g: 248, b: 241 }, subtle);
+        }
+
+        if (name === '海王星') {
+          const storm = ellipticalSpot(u, v, 0.72, 0.46, 0.06, 0.028);
+          let color = mixRgb({ r: 37, g: 78, b: 190 }, { r: 92, g: 145, b: 255 }, 0.45 + fine * 0.45);
+          return mixRgb(color, { r: 16, g: 32, b: 108 }, storm * 0.85);
+        }
+
+        if (name === '冥王星') {
+          const heart = ellipticalSpot(u, v, 0.54, 0.48, 0.12, 0.075);
+          let color = mixRgb({ r: 126, g: 92, b: 70 }, { r: 212, g: 194, b: 160 }, broad);
+          return mixRgb(color, { r: 238, g: 226, b: 202 }, heart);
+        }
+
+        if (name === '月球') {
+          const crater = craterField(u, v, seed, 32);
+          const base = 156 + fine * 42 - crater * 64;
+          return { r: base, g: base, b: base + 2 };
+        }
+
+        const base = hexToRgb(fallback || '#ffffff');
+        return mixRgb(base, { r: 255, g: 255, b: 255 }, fine * 0.28);
+      }
+
+      function craterField(u, v, seed, cells) {
+        const x = u * cells;
+        const y = v * cells * 0.5;
+        const cx = Math.floor(x);
+        const cy = Math.floor(y);
+        let value = 0;
+        for (let oy = -1; oy <= 1; oy++) {
+          for (let ox = -1; ox <= 1; ox++) {
+            const hx = cx + ox;
+            const hy = cy + oy;
+            const h = hash2(hx + seed, hy - seed);
+            if (h < 0.58) continue;
+            const px = hx + hash2(hx * 2.1 + seed, hy);
+            const py = hy + hash2(hx, hy * 2.3 - seed);
+            const dx = x - px;
+            const dy = y - py;
+            const r = 0.11 + hash2(hx - seed, hy + seed) * 0.27;
+            const d = Math.sqrt(dx * dx + dy * dy);
+            const rim = smoothstep(r * 1.08, r * 0.82, d) - smoothstep(r * 0.62, r * 0.28, d);
+            const pit = smoothstep(r * 0.55, 0, d);
+            value = Math.max(value, rim * 0.55 + pit * 0.7);
+          }
+        }
+        return clamp(value, 0, 1);
+      }
+
+      function ellipticalSpot(u, v, cx, cy, rx, ry) {
+        const dx = Math.min(Math.abs(u - cx), 1 - Math.abs(u - cx)) / rx;
+        const dy = (v - cy) / ry;
+        return Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy)) ** 2;
+      }
+
+      function hexToRgb(hex) {
+        const value = hex.replace('#', '');
+        return {
+          r: parseInt(value.slice(0, 2), 16),
+          g: parseInt(value.slice(2, 4), 16),
+          b: parseInt(value.slice(4, 6), 16)
+        };
+      }
+
+      function mixRgb(a, b, amount) {
+        const t = clamp(amount, 0, 1);
+        return {
+          r: a.r + (b.r - a.r) * t,
+          g: a.g + (b.g - a.g) * t,
+          b: a.b + (b.b - a.b) * t
+        };
+      }
+
+      function createBodyMesh(THREE, body) {
+        const visualRadius = body.visualRadius || bodyRadiusToScene(body.radiusKm);
+        const texture = makeBodyTexture(THREE, body);
+        const material = body.type === '恒星'
+          ? new THREE.MeshBasicMaterial({
+              map: texture,
+              color: new THREE.Color('#ffffff')
+            })
+          : new THREE.MeshStandardMaterial({
+              map: texture,
+              color: new THREE.Color(body.color),
+              roughness: body.type === '气态巨行星' || body.type === '冰巨行星' ? 0.72 : 0.94,
+              metalness: 0,
+              emissive: new THREE.Color(body.name === '金星' ? '#191007' : '#000000'),
+              emissiveIntensity: body.name === '金星' ? 0.08 : 0
+            });
+        const mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(visualRadius, 96, 48),
+          material
+        );
+        mesh.userData = { ...body, visualRadius };
+
+        if (body.name === '地球') {
+          const clouds = new THREE.Mesh(
+            new THREE.SphereGeometry(visualRadius * 1.018, 96, 48),
+            new THREE.MeshBasicMaterial({
+              map: makeCloudTexture(THREE),
+              transparent: true,
+              opacity: 0.36,
+              depthWrite: false
+            })
+          );
+          mesh.add(clouds);
+        }
+
+        if (body.name === '太阳') {
+          const corona = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: makeGlowTexture(THREE),
+            color: new THREE.Color('#ffd36b'),
+            transparent: true,
+            opacity: 0.3,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending
+          }));
+          corona.scale.set(visualRadius * 4.2, visualRadius * 4.2, 1);
+          mesh.add(corona);
+        }
+
+        return { mesh, visualRadius };
+      }
+
+      function createBeltParticles(THREE, innerAu, outerAu, count, color, opacity) {
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        const sizes = new Float32Array(count);
+        const seeds = new Float32Array(count);
+        const rand = mulberry32(Math.floor(innerAu * 1000 + outerAu * 17));
+        const c = new THREE.Color(color);
+        for (let i = 0; i < count; i++) {
+          const au = innerAu + rand() * (outerAu - innerAu);
+          const radius = auToSceneRadius(au);
+          const angle = rand() * Math.PI * 2;
+          positions[i * 3] = Math.cos(angle) * radius;
+          positions[i * 3 + 1] = randNormal(rand) * 9;
+          positions[i * 3 + 2] = Math.sin(angle) * radius;
+          const brightness = opacity * (0.35 + rand() * 0.65);
+          colors[i * 3] = c.r * brightness;
+          colors[i * 3 + 1] = c.g * brightness;
+          colors[i * 3 + 2] = c.b * brightness;
+          sizes[i] = 1.2 + rand() * 2.8;
+          seeds[i] = rand();
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+        geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+        const points = new THREE.Points(geometry, createStarMaterial(THREE, makeStarTexture(THREE), 0.78));
+        points.frustumCulled = false;
+        return points;
+      }
+
+      function createDeepSpaceAnchor(THREE, anchor, index) {
+        const group = new THREE.Group();
+        const radius = lyToSceneRadius(anchor.distanceLy);
+        const angle = index * 1.31 + 0.45;
+        group.position.set(Math.cos(angle) * radius, (index - 2) * 320, Math.sin(angle) * radius);
+
+        if (anchor.blackHole) {
+          const hole = new THREE.Mesh(
+            new THREE.SphereGeometry(42, 48, 24),
+            new THREE.MeshBasicMaterial({ color: 0x000000 })
+          );
+          const disk = new THREE.Mesh(
+            new THREE.TorusGeometry(82, 7, 18, 160),
+            new THREE.MeshBasicMaterial({
+              color: new THREE.Color('#ffb15c'),
+              transparent: true,
+              opacity: 0.86,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending
+            })
+          );
+          disk.rotation.x = Math.PI / 2.7;
+          group.add(disk);
+          group.add(hole);
+        } else if (anchor.cluster) {
+          const rand = mulberry32(1949);
+          for (let i = 0; i < 24; i++) {
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+              map: makeStarTexture(THREE),
+              color: new THREE.Color(i % 3 ? '#c7b7ff' : '#f4e1a0'),
+              transparent: true,
+              opacity: 0.62,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending
+            }));
+            sprite.position.set(randNormal(rand) * 120, randNormal(rand) * 85, randNormal(rand) * 120);
+            const scale = 12 + rand() * 36;
+            sprite.scale.set(scale, scale, 1);
+            group.add(sprite);
+          }
+        } else if (anchor.horizon) {
+          const shell = new THREE.Mesh(
+            new THREE.SphereGeometry(220, 48, 24),
+            new THREE.MeshBasicMaterial({
+              color: new THREE.Color(anchor.color),
+              transparent: true,
+              opacity: 0.06,
+              wireframe: true,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending
+            })
+          );
+          group.add(shell);
+        } else {
+          const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: anchor.texture,
+            color: new THREE.Color(anchor.color),
+            transparent: true,
+            opacity: 0.62,
+            depthWrite: false,
+            depthTest: false,
+            blending: THREE.AdditiveBlending
+          }));
+          sprite.scale.set(anchor.scale[0], anchor.scale[1], 1);
+          group.add(sprite);
+        }
+
+        group.add(makeLabelSprite(
+          THREE,
+          `${anchor.name}\n${formatLightYears(anchor.distanceLy)} · ${anchor.type}`,
+          anchor.color,
+          0.8,
+          new THREE.Vector3(0, 125, 0)
+        ));
+        return group;
+      }
+
+      function makeLabelSprite(THREE, text, color, scale, position) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 384;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(4,7,14,.62)';
+        ctx.strokeStyle = 'rgba(255,255,255,.16)';
+        roundRect(ctx, 12, 16, 360, 84, 12);
+        ctx.fill();
+        ctx.stroke();
+        const lines = text.split('\n');
+        ctx.fillStyle = color;
+        ctx.font = '600 30px "Microsoft YaHei", sans-serif';
+        ctx.fillText(lines[0], 28, 50);
+        ctx.fillStyle = '#c7d2e7';
+        ctx.font = '22px "Microsoft YaHei", sans-serif';
+        ctx.fillText(lines[1] || '', 28, 84);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const material = new THREE.SpriteMaterial({
+          map: texture,
+          transparent: true,
+          opacity: 0.82,
+          depthWrite: false
+        });
+        const sprite = new THREE.Sprite(material);
+        sprite.scale.set(155 * scale, 52 * scale, 1);
+        sprite.position.copy(position);
+        return sprite;
+      }
+
+      function roundRect(ctx, x, y, width, height, radius) {
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + width, y, x + width, y + height, radius);
+        ctx.arcTo(x + width, y + height, x, y + height, radius);
+        ctx.arcTo(x, y + height, x, y, radius);
+        ctx.arcTo(x, y, x + width, y, radius);
+        ctx.closePath();
+      }
+
+      function daysSinceJ2000(date) {
+        return (date.getTime() - Date.UTC(2000, 0, 1, 12, 0, 0)) / 86400000;
+      }
+
+      function angleForCycle(days, periodDays, startDeg = 0) {
+        const direction = periodDays < 0 ? -1 : 1;
+        return degToRad(startDeg + direction * (days / Math.abs(periodDays)) * 360);
+      }
+
+      function degToRad(degrees) {
+        return (degrees * Math.PI) / 180;
+      }
+
+      function formatRealTime(date) {
+        return new Intl.DateTimeFormat('zh-CN', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(date);
+      }
+
+      function formatDegrees(value) {
+        return `${Number(value || 0).toFixed(Math.abs(value || 0) < 10 ? 2 : 1)}°`;
+      }
+
+      function formatRotation(days) {
+        if (Math.abs(days) < 1) return `${(Math.abs(days) * 24).toFixed(1)} 小时`;
+        return `${Math.abs(days).toFixed(Math.abs(days) < 10 ? 2 : 1)} 天`;
+      }
+
+      function makeCloudTexture(THREE) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const image = ctx.createImageData(canvas.width, canvas.height);
+        const seed = 42.2026;
+        for (let y = 0; y < canvas.height; y++) {
+          const v = y / (canvas.height - 1);
+          const polarFade = 1 - smoothstep(0.72, 1, Math.abs(v - 0.5) * 2);
+          for (let x = 0; x < canvas.width; x++) {
+            const u = x / (canvas.width - 1);
+            const swirl = fbm2(u * 10 + seed, v * 5 - seed, 5) + Math.sin(u * Math.PI * 10 + v * 9) * 0.08;
+            const alpha = smoothstep(0.53, 0.82, swirl) * polarFade;
+            const p = (y * canvas.width + x) * 4;
+            image.data[p] = 245;
+            image.data[p + 1] = 250;
+            image.data[p + 2] = 255;
+            image.data[p + 3] = Math.round(alpha * 180);
+          }
+        }
+        ctx.putImageData(image, 0, 0);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function makeRingTexture(THREE, kind) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 24;
+        const ctx = canvas.getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+        if (kind === 'saturn') {
+          gradient.addColorStop(0, 'rgba(255,239,188,0)');
+          gradient.addColorStop(0.18, 'rgba(218,189,124,.42)');
+          gradient.addColorStop(0.34, 'rgba(250,229,169,.84)');
+          gradient.addColorStop(0.46, 'rgba(80,65,48,.18)');
+          gradient.addColorStop(0.58, 'rgba(244,219,151,.74)');
+          gradient.addColorStop(0.78, 'rgba(184,151,92,.36)');
+          gradient.addColorStop(1, 'rgba(255,239,188,0)');
+        } else {
+          gradient.addColorStop(0, 'rgba(190,234,255,0)');
+          gradient.addColorStop(0.38, 'rgba(190,234,255,.28)');
+          gradient.addColorStop(0.55, 'rgba(230,250,255,.2)');
+          gradient.addColorStop(1, 'rgba(190,234,255,0)');
+        }
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function formatPeriod(days) {
+        if (days < 370) return `${days.toFixed(days < 100 ? 1 : 0)} 天`;
+        return `${(days / 365.256).toFixed(1)} 年`;
+      }
+
+      function formatLightYears(lightYears) {
+        if (lightYears < 10000) return `${lightYears.toLocaleString('zh-CN')} 光年`;
+        if (lightYears < 10000000) return `${(lightYears / 10000).toFixed(0)} 万光年`;
+        if (lightYears < 100000000) return `${(lightYears / 10000000).toFixed(1)} 千万光年`;
+        return `${(lightYears / 100000000).toFixed(0)} 亿光年`;
+      }
+
+      function makeNebulaTexture(THREE, seed) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const image = ctx.createImageData(canvas.width, canvas.height);
+        for (let y = 0; y < canvas.height; y++) {
+          for (let x = 0; x < canvas.width; x++) {
+            const dx = (x / canvas.width - 0.5) * 2;
+            const dy = (y / canvas.height - 0.5) * 2;
+            const edge = Math.pow(Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy * 1.18)), 1.35);
+            const swirl = Math.atan2(dy, dx) + Math.sqrt(dx * dx + dy * dy) * 4.2;
+            const n = fbm2(dx * 2.25 + Math.cos(swirl) * 0.8 + seed, dy * 2.25 + Math.sin(swirl) * 0.8 - seed, 5);
+            const wisps = Math.max(0, Math.sin((dx * 4.8 + n * 3.2 + seed) + dy * 1.9));
+            const density = Math.max(0, n * 1.25 + wisps * 0.28 - 0.36);
+            const alpha = Math.min(1, edge * density * 1.08);
+            const p = (y * canvas.width + x) * 4;
+            image.data[p] = 255;
+            image.data[p + 1] = 255;
+            image.data[p + 2] = 255;
+            image.data[p + 3] = Math.round(alpha * 255);
+          }
+        }
+        ctx.putImageData(image, 0, 0);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function makeRiftTexture(THREE, seed) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 160;
+        const ctx = canvas.getContext('2d');
+        const image = ctx.createImageData(canvas.width, canvas.height);
+        for (let y = 0; y < canvas.height; y++) {
+          for (let x = 0; x < canvas.width; x++) {
+            const dx = (x / canvas.width - 0.5) * 2;
+            const dy = (y / canvas.height - 0.5) * 2;
+            const flow = fbm2(dx * 3.5 + seed * 0.13, seed - dx * 1.8, 4) - 0.5;
+            const center = Math.sin(dx * 5.6 + seed) * 0.12 + flow * 0.45;
+            const width = 0.14 + fbm2(dx * 2.4 - seed, dy * 0.8 + seed, 3) * 0.18;
+            const band = Math.exp(-Math.pow((dy - center) / width, 2));
+            const edgeX = Math.pow(Math.max(0, 1 - Math.abs(dx)), 1.7);
+            const edgeY = Math.pow(Math.max(0, 1 - Math.abs(dy)), 2.2);
+            const broken = 0.38 + fbm2(dx * 8 + seed, dy * 3.2 - seed, 3) * 0.62;
+            const alpha = Math.min(1, band * edgeX * edgeY * broken);
+            const p = (y * canvas.width + x) * 4;
+            image.data[p] = 0;
+            image.data[p + 1] = 0;
+            image.data[p + 2] = 0;
+            image.data[p + 3] = Math.round(alpha * 255);
+          }
+        }
+        ctx.putImageData(image, 0, 0);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function createCoreGlow(THREE) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const image = ctx.createImageData(canvas.width, canvas.height);
+        for (let y = 0; y < canvas.height; y++) {
+          for (let x = 0; x < canvas.width; x++) {
+            const dx = (x / canvas.width - 0.5) * 2;
+            const dy = (y / canvas.height - 0.5) * 2;
+            const edge = Math.pow(Math.max(0, 1 - Math.abs(dx)), 1.15) * Math.pow(Math.max(0, 1 - Math.abs(dy)), 1.8);
+            const oval = dx * dx * 1.15 + dy * dy * 5.2;
+            const alpha = edge * (0.52 * Math.exp(-oval * 3.2) + 0.16 * Math.exp(-oval * 0.95));
+            const warmth = Math.max(0, 1 - Math.sqrt(oval));
+            const p = (y * canvas.width + x) * 4;
+            image.data[p] = 190 + warmth * 65;
+            image.data[p + 1] = 198 + warmth * 47;
+            image.data[p + 2] = 230 - warmth * 25;
+            image.data[p + 3] = Math.max(0, Math.min(255, alpha * 255));
+          }
+        }
+        ctx.putImageData(image, 0, 0);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: texture,
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.72,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        }));
+        sprite.scale.set(1120, 430, 1);
+        sprite.renderOrder = 0;
+        return sprite;
+      }
+
+      function stellarColor(THREE, color, t, radius, inBulge) {
+        if (inBulge || radius < 900) {
+          color.setRGB(1.0, 0.86 + t * 0.08, 0.56 + t * 0.16);
+        } else if (t < 0.2) {
+          color.setRGB(0.72, 0.83, 1.0);
+        } else if (t < 0.68) {
+          color.setRGB(0.92, 0.96, 1.0);
+        } else if (t < 0.9) {
+          color.setRGB(1.0, 0.92, 0.72);
+        } else {
+          color.setRGB(1.0, 0.72, 0.56);
+        }
+        return color;
+      }
+
+      function fract(value) {
+        return value - Math.floor(value);
+      }
+
+      function smoothstep(edge0, edge1, value) {
+        const t = clamp((value - edge0) / (edge1 - edge0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      function hash2(x, y) {
+        return fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453123);
+      }
+
+      function noise2(x, y) {
+        const ix = Math.floor(x);
+        const iy = Math.floor(y);
+        const fx = x - ix;
+        const fy = y - iy;
+        const ux = smoothstep(0, 1, fx);
+        const uy = smoothstep(0, 1, fy);
+        const a = hash2(ix, iy);
+        const b = hash2(ix + 1, iy);
+        const c = hash2(ix, iy + 1);
+        const d = hash2(ix + 1, iy + 1);
+        const x1 = a + (b - a) * ux;
+        const x2 = c + (d - c) * ux;
+        return x1 + (x2 - x1) * uy;
+      }
+
+      function fbm2(x, y, octaves) {
+        let value = 0;
+        let amplitude = 0.5;
+        let frequency = 1;
+        let total = 0;
+        for (let i = 0; i < octaves; i++) {
+          value += noise2(x * frequency, y * frequency) * amplitude;
+          total += amplitude;
+          frequency *= 2.03;
+          amplitude *= 0.5;
+        }
+        return value / total;
+      }
+
+      function randNormal(rand) {
+        return (rand() + rand() + rand() + rand() - 2) * 0.72;
+      }
+
+      function mulberry32(seed) {
+        return function random() {
+          seed |= 0;
+          seed = (seed + 0x6d2b79f5) | 0;
+          let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+      }
+
+      renderFilters();
+      applyFilters();
+      setupStoryUniverse();
+    </script>
+  </body>
+</html>
+

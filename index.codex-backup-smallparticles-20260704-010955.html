@@ -1,0 +1,1862 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>真实命名天体粒子宇宙</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%2302030a%27/%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2732%27%20r%3D%2718%27%20fill%3D%27%23f6dd96%27/%3E%3Ccircle%20cx%3D%2726%27%20cy%3D%2724%27%20r%3D%272.4%27%20fill%3D%27%23fff8db%27/%3E%3C/svg%3E" />
+    <meta
+      name="description"
+      content="一个只保留搜索框的真实命名天体粒子宇宙。每个可悬停粒子都对应真实天体名称或真实天体目录。"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #02030a;
+        --glass: rgba(8, 12, 24, 0.72);
+        --line: rgba(190, 217, 255, 0.22);
+        --text: #eef5ff;
+        --muted: #9fb1cc;
+        --accent: #82d8ff;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .app {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 50% 48%, rgba(45, 76, 132, 0.18), transparent 44%),
+          #02030a;
+      }
+
+      #universeCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        cursor: grab;
+      }
+
+      #universeCanvas:active {
+        cursor: grabbing;
+      }
+
+      .topbar {
+        position: fixed;
+        top: 18px;
+        left: 50%;
+        z-index: 10;
+        width: min(560px, calc(100vw - 28px));
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+
+      .search {
+        display: block;
+        width: 100%;
+        pointer-events: auto;
+      }
+
+      .search input {
+        width: 100%;
+        min-height: 46px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 0 16px;
+        color: var(--text);
+        background: var(--glass);
+        outline: none;
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+        backdrop-filter: blur(18px);
+      }
+
+      .search input::placeholder {
+        color: rgba(210, 224, 244, 0.58);
+      }
+
+      .search input:focus {
+        border-color: rgba(130, 216, 255, 0.7);
+        box-shadow: 0 0 0 3px rgba(130, 216, 255, 0.14), 0 18px 48px rgba(0, 0, 0, 0.32);
+      }
+
+      .loading-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        display: grid;
+        place-items: center;
+        gap: 14px;
+        align-content: center;
+        background: #02030a;
+        color: var(--muted);
+        transition: opacity 0.5s ease, visibility 0.5s ease;
+      }
+
+      .loading-screen.done {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      .spinner {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.14);
+        border-top-color: var(--accent);
+        animation: spin 0.9s linear infinite;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      .hover-preview {
+        position: fixed;
+        z-index: 20;
+        display: none;
+        width: min(340px, calc(100vw - 28px));
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px 16px;
+        background: rgba(6, 10, 21, 0.86);
+        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.36);
+        backdrop-filter: blur(18px);
+        pointer-events: none;
+      }
+
+      .hover-copy .kicker {
+        color: var(--accent);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .hover-copy h3 {
+        margin: 5px 0 7px;
+        font-size: 18px;
+        line-height: 1.25;
+        letter-spacing: 0;
+      }
+
+      .hover-copy p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.65;
+      }
+
+      .ui-hidden .topbar,
+      .ui-hidden .hover-preview {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      @media (max-width: 640px) {
+        .topbar {
+          top: 12px;
+          width: calc(100vw - 20px);
+        }
+
+        .search input {
+          min-height: 44px;
+          padding-inline: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <canvas id="universeCanvas" aria-label="真实天体粒子宇宙"></canvas>
+      <div class="loading-screen" id="loadingScreen">
+        <div class="spinner" aria-hidden="true"></div>
+        <div>正在载入真实天体...</div>
+      </div>
+      <header class="topbar">
+        <label class="search">
+          <input id="searchInput" type="search" placeholder="搜索真实天体名称..." autocomplete="off" />
+        </label>
+      </header>
+      <div class="hover-preview" id="hoverPreview">
+        <div class="hover-copy">
+          <div class="kicker" id="hoverKicker"></div>
+          <h3 id="hoverTitle"></h3>
+          <p id="hoverPlace"></p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const searchInput = document.getElementById('searchInput');
+
+      searchInput?.addEventListener('input', () => {
+        window.searchUniverse?.(searchInput.value, false);
+      });
+
+      searchInput?.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          window.searchUniverse?.(searchInput.value, true);
+        }
+        if (event.key === 'Escape') {
+          searchInput.value = '';
+          window.searchUniverse?.('', false);
+        }
+      });
+
+      const REAL_VISIBLE_CATALOG = [
+        { name: '天狼星', latin: 'Sirius', designation: 'α Canis Majoris', type: '恒星', constellation: '大犬座', distanceLy: 8.6, color: '#dfefff', scale: 24 },
+        { name: '老人星', latin: 'Canopus', designation: 'α Carinae', type: '恒星', constellation: '船底座', distanceLy: 310, color: '#fff0cf', scale: 22 },
+        { name: '大角星', latin: 'Arcturus', designation: 'α Boötis', type: '恒星', constellation: '牧夫座', distanceLy: 36.7, color: '#ffd19a', scale: 21 },
+        { name: '织女星', latin: 'Vega', designation: 'α Lyrae', type: '恒星', constellation: '天琴座', distanceLy: 25.0, color: '#d8eaff', scale: 20 },
+        { name: '五车二', latin: 'Capella', designation: 'α Aurigae', type: '恒星系统', constellation: '御夫座', distanceLy: 42.9, color: '#fff2bd', scale: 20 },
+        { name: '参宿七', latin: 'Rigel', designation: 'β Orionis', type: '蓝超巨星', constellation: '猎户座', distanceLy: 860, color: '#cfe4ff', scale: 22 },
+        { name: '南河三', latin: 'Procyon', designation: 'α Canis Minoris', type: '恒星系统', constellation: '小犬座', distanceLy: 11.46, color: '#f4fbff', scale: 18 },
+        { name: '参宿四', latin: 'Betelgeuse', designation: 'α Orionis', type: '红超巨星', constellation: '猎户座', distanceLy: 548, color: '#ff9f70', scale: 23 },
+        { name: '水委一', latin: 'Achernar', designation: 'α Eridani', type: '恒星', constellation: '波江座', distanceLy: 139, color: '#cfe2ff', scale: 19 },
+        { name: '马腹一', latin: 'Hadar', designation: 'β Centauri', type: '恒星系统', constellation: '半人马座', distanceLy: 390, color: '#d7e8ff', scale: 19 },
+        { name: '河鼓二', latin: 'Altair', designation: 'α Aquilae', type: '恒星', constellation: '天鹰座', distanceLy: 16.7, color: '#eef7ff', scale: 18 },
+        { name: '十字架二', latin: 'Acrux', designation: 'α Crucis', type: '恒星系统', constellation: '南十字座', distanceLy: 321, color: '#dbeaff', scale: 19 },
+        { name: '毕宿五', latin: 'Aldebaran', designation: 'α Tauri', type: '红巨星', constellation: '金牛座', distanceLy: 65.3, color: '#ffb17a', scale: 19 },
+        { name: '心宿二', latin: 'Antares', designation: 'α Scorpii', type: '红超巨星', constellation: '天蝎座', distanceLy: 554, color: '#ff8f69', scale: 22 },
+        { name: '角宿一', latin: 'Spica', designation: 'α Virginis', type: '双星系统', constellation: '室女座', distanceLy: 250, color: '#cddfff', scale: 18 },
+        { name: '北河三', latin: 'Pollux', designation: 'β Geminorum', type: '巨星', constellation: '双子座', distanceLy: 33.7, color: '#ffd79d', scale: 18 },
+        { name: '北落师门', latin: 'Fomalhaut', designation: 'α Piscis Austrini', type: '恒星', constellation: '南鱼座', distanceLy: 25.1, color: '#f2f8ff', scale: 18 },
+        { name: '天津四', latin: 'Deneb', designation: 'α Cygni', type: '蓝白超巨星', constellation: '天鹅座', distanceLy: 2600, color: '#d9e9ff', scale: 24 },
+        { name: '十字架三', latin: 'Mimosa', designation: 'β Crucis', type: '蓝巨星', constellation: '南十字座', distanceLy: 280, color: '#d4e5ff', scale: 18 },
+        { name: '轩辕十四', latin: 'Regulus', designation: 'α Leonis', type: '恒星系统', constellation: '狮子座', distanceLy: 79, color: '#e4efff', scale: 18 },
+        { name: '弧矢七', latin: 'Adhara', designation: 'ε Canis Majoris', type: '蓝巨星', constellation: '大犬座', distanceLy: 430, color: '#d7e7ff', scale: 18 },
+        { name: '尾宿八', latin: 'Shaula', designation: 'λ Scorpii', type: '恒星系统', constellation: '天蝎座', distanceLy: 570, color: '#d6e7ff', scale: 18 },
+        { name: '北河二', latin: 'Castor', designation: 'α Geminorum', type: '多星系统', constellation: '双子座', distanceLy: 51, color: '#eef7ff', scale: 17 },
+        { name: '十字架一', latin: 'Gacrux', designation: 'γ Crucis', type: '红巨星', constellation: '南十字座', distanceLy: 89, color: '#ffb27e', scale: 18 },
+        { name: '参宿五', latin: 'Bellatrix', designation: 'γ Orionis', type: '蓝巨星', constellation: '猎户座', distanceLy: 240, color: '#dcecff', scale: 17 },
+        { name: '五车五', latin: 'Elnath', designation: 'β Tauri', type: '巨星', constellation: '金牛座', distanceLy: 134, color: '#dcecff', scale: 17 },
+        { name: '南船五', latin: 'Miaplacidus', designation: 'β Carinae', type: '恒星', constellation: '船底座', distanceLy: 113, color: '#eef7ff', scale: 17 },
+        { name: '参宿二', latin: 'Alnilam', designation: 'ε Orionis', type: '蓝超巨星', constellation: '猎户座', distanceLy: 2000, color: '#cfe3ff', scale: 22 },
+        { name: '鹤一', latin: 'Alnair', designation: 'α Gruis', type: '恒星', constellation: '天鹤座', distanceLy: 101, color: '#e7f2ff', scale: 16 },
+        { name: '玉衡', latin: 'Alioth', designation: 'ε Ursae Majoris', type: '恒星', constellation: '大熊座', distanceLy: 83, color: '#e2eeff', scale: 17 },
+        { name: '参宿一', latin: 'Alnitak', designation: 'ζ Orionis', type: '三合星系统', constellation: '猎户座', distanceLy: 1260, color: '#d3e5ff', scale: 20 },
+        { name: '天枢', latin: 'Dubhe', designation: 'α Ursae Majoris', type: '恒星系统', constellation: '大熊座', distanceLy: 123, color: '#ffd79d', scale: 17 },
+        { name: '天船三', latin: 'Mirfak', designation: 'α Persei', type: '超巨星', constellation: '英仙座', distanceLy: 510, color: '#fff0cc', scale: 18 },
+        { name: '弧矢一', latin: 'Wezen', designation: 'δ Canis Majoris', type: '超巨星', constellation: '大犬座', distanceLy: 1600, color: '#fff1cc', scale: 20 },
+        { name: '尾宿五', latin: 'Sargas', designation: 'θ Scorpii', type: '巨星', constellation: '天蝎座', distanceLy: 270, color: '#ffe0ad', scale: 17 },
+        { name: '箕宿三', latin: 'Kaus Australis', designation: 'ε Sagittarii', type: '巨星', constellation: '人马座', distanceLy: 143, color: '#d8e9ff', scale: 17 },
+        { name: '海石一', latin: 'Avior', designation: 'ε Carinae', type: '双星系统', constellation: '船底座', distanceLy: 630, color: '#ffe6b5', scale: 18 },
+        { name: '摇光', latin: 'Alkaid', designation: 'η Ursae Majoris', type: '恒星', constellation: '大熊座', distanceLy: 104, color: '#dbeaff', scale: 17 },
+        { name: '五车三', latin: 'Menkalinan', designation: 'β Aurigae', type: '双星系统', constellation: '御夫座', distanceLy: 81, color: '#e9f3ff', scale: 16 },
+        { name: '三角形三', latin: 'Atria', designation: 'α Trianguli Australis', type: '巨星', constellation: '南三角座', distanceLy: 420, color: '#ffcc92', scale: 18 },
+        { name: '井宿三', latin: 'Alhena', designation: 'γ Geminorum', type: '恒星', constellation: '双子座', distanceLy: 109, color: '#e4efff', scale: 16 },
+        { name: '孔雀十一', latin: 'Peacock', designation: 'α Pavonis', type: '恒星', constellation: '孔雀座', distanceLy: 180, color: '#d8e9ff', scale: 17 },
+        { name: '军市一', latin: 'Mirzam', designation: 'β Canis Majoris', type: '蓝巨星', constellation: '大犬座', distanceLy: 500, color: '#d7e8ff', scale: 17 },
+        { name: '星宿一', latin: 'Alphard', designation: 'α Hydrae', type: '巨星', constellation: '长蛇座', distanceLy: 177, color: '#ffc184', scale: 17 },
+        { name: '娄宿三', latin: 'Hamal', designation: 'α Arietis', type: '巨星', constellation: '白羊座', distanceLy: 66, color: '#ffcf92', scale: 16 },
+        { name: '勾陈一', latin: 'Polaris', designation: 'α Ursae Minoris', type: '造父变星系统', constellation: '小熊座', distanceLy: 433, color: '#fff2cc', scale: 18 },
+        { name: '轩辕十二', latin: 'Algieba', designation: 'γ Leonis', type: '双星系统', constellation: '狮子座', distanceLy: 130, color: '#ffd79d', scale: 16 },
+        { name: '大陵五', latin: 'Algol', designation: 'β Persei', type: '食双星系统', constellation: '英仙座', distanceLy: 90, color: '#dbeaff', scale: 16 },
+        { name: '开阳', latin: 'Mizar', designation: 'ζ Ursae Majoris', type: '多星系统', constellation: '大熊座', distanceLy: 83, color: '#e2eeff', scale: 16 },
+        { name: '辅星', latin: 'Alcor', designation: '80 Ursae Majoris', type: '恒星', constellation: '大熊座', distanceLy: 82, color: '#eef7ff', scale: 15 },
+        { name: '天璇', latin: 'Merak', designation: 'β Ursae Majoris', type: '恒星', constellation: '大熊座', distanceLy: 80, color: '#e4efff', scale: 16 },
+        { name: '天玑', latin: 'Phecda', designation: 'γ Ursae Majoris', type: '恒星', constellation: '大熊座', distanceLy: 83, color: '#e4efff', scale: 16 },
+        { name: '天权', latin: 'Megrez', designation: 'δ Ursae Majoris', type: '恒星', constellation: '大熊座', distanceLy: 80, color: '#e4efff', scale: 15 },
+        { name: '候', latin: 'Rasalgethi', designation: 'α Herculis', type: '红巨星系统', constellation: '武仙座', distanceLy: 360, color: '#ff9f70', scale: 18 },
+        { name: '危宿三', latin: 'Enif', designation: 'ε Pegasi', type: '橙超巨星', constellation: '飞马座', distanceLy: 690, color: '#ffbd82', scale: 19 },
+        { name: '室宿一', latin: 'Markab', designation: 'α Pegasi', type: '恒星', constellation: '飞马座', distanceLy: 140, color: '#dfefff', scale: 16 },
+        { name: '室宿二', latin: 'Scheat', designation: 'β Pegasi', type: '红巨星', constellation: '飞马座', distanceLy: 196, color: '#ffb17a', scale: 17 },
+        { name: '壁宿二', latin: 'Alpheratz', designation: 'α Andromedae', type: '恒星', constellation: '仙女座', distanceLy: 97, color: '#dbeaff', scale: 16 },
+        { name: '王良一', latin: 'Caph', designation: 'β Cassiopeiae', type: '恒星', constellation: '仙后座', distanceLy: 55, color: '#f0f8ff', scale: 16 },
+        { name: '王良四', latin: 'Schedar', designation: 'α Cassiopeiae', type: '橙巨星', constellation: '仙后座', distanceLy: 230, color: '#ffc184', scale: 17 },
+        { name: '仙后座 δ', latin: 'Ruchbah', designation: 'δ Cassiopeiae', type: '食双星系统', constellation: '仙后座', distanceLy: 99, color: '#e4efff', scale: 16 },
+        { name: '奎宿九', latin: 'Almach', designation: 'γ Andromedae', type: '多星系统', constellation: '仙女座', distanceLy: 350, color: '#ffd79d', scale: 17 }
+      ];
+
+      function normalizeSearchText(value) {
+        return String(value || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      }
+
+      function objectSearchText(object) {
+        const info = object.userData.hoverInfo || {};
+        return normalizeSearchText([info.title, info.kicker, info.detail].join(' '));
+      }
+
+      function setupObjectBaseState(object) {
+        if (!object.userData.baseScaleVector) {
+          object.userData.baseScaleVector = object.scale.clone();
+        }
+        if (object.material && object.userData.baseOpacity == null) {
+          object.userData.baseOpacity = object.material.opacity ?? 1;
+        }
+      }
+
+      function createNamedCatalogParticles(THREE, texture) {
+        const group = new THREE.Group();
+        const hoverObjects = [];
+        const total = REAL_VISIBLE_CATALOG.length;
+
+        REAL_VISIBLE_CATALOG.forEach((item, index) => {
+          const marker = createUniverseMarker(THREE, texture, {
+            color: item.color,
+            scale: item.scale,
+            opacity: 0.76,
+            position: catalogPosition(THREE, item, index, total)
+          });
+          marker.userData.catalogName = item.name;
+          registerHoverObject(hoverObjects, marker, {
+            kicker: `${item.type} · ${item.designation}`,
+            title: `${item.name} ${item.latin}`,
+            detail: `${formatLightYears(item.distanceLy)} · ${item.constellation} · 真实恒星名称`
+          });
+          group.add(marker);
+        });
+
+        group.rotation.x = -0.08;
+        return {
+          group,
+          hoverObjects,
+          update(delta) {
+            group.rotation.y += delta * 0.0016;
+          }
+        };
+      }
+
+      function catalogPosition(THREE, item, index, total) {
+        const radius = lyToSceneRadius(item.distanceLy);
+        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+        const angle = index * goldenAngle;
+        const band = (index / Math.max(1, total - 1)) * 2 - 1;
+        const y = band * Math.min(1260, radius * 0.46) + Math.sin(index * 1.91) * 90;
+        const horizontal = Math.sqrt(Math.max(0.08, 1 - band * band));
+        return new THREE.Vector3(
+          Math.cos(angle) * radius * horizontal,
+          y,
+          Math.sin(angle) * radius * horizontal
+        );
+      }
+
+      function setupStoryUniverse() {
+        const canvas = document.getElementById('universeCanvas');
+        const loading = document.getElementById('loadingScreen');
+        const hover = document.getElementById('hoverPreview');
+        const hoverKicker = document.getElementById('hoverKicker');
+        const hoverTitle = document.getElementById('hoverTitle');
+        const hoverPlace = document.getElementById('hoverPlace');
+        const realTimeLabel = null;
+
+        import('https://unpkg.com/three@0.160.0/build/three.module.js')
+          .then((THREE) => {
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x02030a, 0.0002);
+
+            const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 12000);
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x02030a, 1);
+
+            const root = new THREE.Group();
+            scene.add(root);
+
+            const starTexture = makeStarTexture(THREE);
+            const coreGlow = createCoreGlow(THREE);
+            coreGlow.userData.hoverInfo = {
+              kicker: '银河结构 · 真实天体参照',
+              title: '银河系核球',
+              detail: '银河系中心区域的视觉参照，悬停信息使用真实银河结构名称。'
+            };
+            const namedCatalog = createNamedCatalogParticles(THREE, starTexture);
+            const scientificUniverse = createScientificUniverse(THREE, starTexture);
+            root.add(coreGlow);
+            root.add(namedCatalog.group);
+            root.add(scientificUniverse.group);
+
+            const hoverTargets = [coreGlow, ...namedCatalog.hoverObjects, ...scientificUniverse.hoverObjects];
+            hoverTargets.forEach(setupObjectBaseState);
+
+            let searchMatches = [];
+
+            function resetSearchHighlights() {
+              searchMatches.forEach((object) => {
+                object.userData.searchMatch = false;
+                if (object.material && object.userData.baseOpacity != null) {
+                  object.material.opacity = object.userData.baseOpacity;
+                }
+              });
+              searchMatches = [];
+            }
+
+            window.searchUniverse = (rawQuery, focusFirst = false) => {
+              const query = normalizeSearchText(rawQuery);
+              resetSearchHighlights();
+              if (!query) return [];
+              searchMatches = hoverTargets.filter((object) => objectSearchText(object).includes(query));
+              searchMatches.forEach((object) => {
+                object.userData.searchMatch = true;
+                if (object.material && object.userData.baseOpacity != null) {
+                  object.material.opacity = Math.min(1, object.userData.baseOpacity * 1.7 + 0.16);
+                }
+              });
+              if (focusFirst && searchMatches[0]) {
+                focusSprite(searchMatches[0]);
+              }
+              return searchMatches;
+            };
+
+            const raycaster = new THREE.Raycaster();
+            const pointer = new THREE.Vector2(99, 99);
+            const keys = new Set();
+            let hoverSprite = null;
+            let selectedSprite = null;
+            let pointerClientX = window.innerWidth / 2;
+            let pointerClientY = window.innerHeight / 2;
+            let yaw = 0.2;
+            let pitch = 0.18;
+            let distance = 1750;
+            let target = new THREE.Vector3(0, 0, 0);
+            let dragging = false;
+            let dragStartX = 0;
+            let dragStartY = 0;
+            let suppressClick = false;
+            let lastX = 0;
+            let lastY = 0;
+
+            function updateCamera() {
+              const cp = Math.cos(pitch);
+              camera.position.set(
+                target.x + Math.sin(yaw) * cp * distance,
+                target.y + Math.sin(pitch) * distance,
+                target.z + Math.cos(yaw) * cp * distance
+              );
+              camera.lookAt(target);
+            }
+            updateCamera();
+
+            window.updateUniverseVisibility = () => {};
+            window.searchUniverse?.(searchInput?.value || '', false);
+
+
+            function setPointer(event) {
+              pointerClientX = event.clientX;
+              pointerClientY = event.clientY;
+              pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
+              pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            }
+
+            canvas.addEventListener('pointerdown', (event) => {
+              dragging = true;
+              dragStartX = event.clientX;
+              dragStartY = event.clientY;
+              suppressClick = false;
+              lastX = event.clientX;
+              lastY = event.clientY;
+              canvas.setPointerCapture?.(event.pointerId);
+            });
+
+            canvas.addEventListener('pointermove', (event) => {
+              setPointer(event);
+              if (!dragging) return;
+              const dx = event.clientX - lastX;
+              const dy = event.clientY - lastY;
+              if (Math.abs(event.clientX - dragStartX) + Math.abs(event.clientY - dragStartY) > 8) {
+                suppressClick = true;
+              }
+              yaw -= dx * 0.0032;
+              pitch = clamp(pitch + dy * 0.0024, -1.15, 1.15);
+              lastX = event.clientX;
+              lastY = event.clientY;
+              updateCamera();
+            });
+
+            canvas.addEventListener('pointerup', (event) => {
+              dragging = false;
+              canvas.releasePointerCapture?.(event.pointerId);
+            });
+
+            canvas.addEventListener('click', () => {
+              if (suppressClick) {
+                suppressClick = false;
+                return;
+              }
+              if (!hoverSprite) return;
+              focusSprite(hoverSprite);
+            });
+
+            canvas.addEventListener('wheel', (event) => {
+              event.preventDefault();
+              distance = clamp(distance + event.deltaY * 1.2, 360, 3800);
+              updateCamera();
+            }, { passive: false });
+
+            window.addEventListener('keydown', (event) => {
+              if (event.key.toLowerCase() === 'h') {
+                document.body.classList.toggle('ui-hidden');
+                return;
+              }
+              keys.add(event.code);
+            });
+
+            window.addEventListener('keyup', (event) => keys.delete(event.code));
+
+            window.addEventListener('resize', () => {
+              camera.aspect = window.innerWidth / window.innerHeight;
+              camera.updateProjectionMatrix();
+              renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            function focusSprite(sprite) {
+              selectedSprite = sprite;
+              const world = new THREE.Vector3();
+              sprite.getWorldPosition(world);
+              target.lerp(world, 0.72);
+              distance = clamp(distance * 0.72, 520, 1800);
+              updateCamera();
+            }
+
+            function updateHover() {
+              raycaster.setFromCamera(pointer, camera);
+              const hits = raycaster.intersectObjects(hoverTargets, false);
+              const next = hits[0]?.object || null;
+              if (next !== hoverSprite) {
+                hoverSprite = next;
+                if (hoverSprite?.userData.hoverInfo) {
+                  const info = hoverSprite.userData.hoverInfo;
+                  hoverKicker.textContent = info.kicker;
+                  hoverTitle.textContent = info.title;
+                  hoverPlace.textContent = info.detail;
+                  hover.style.display = 'block';
+                } else {
+                  hover.style.display = 'none';
+                }
+              }
+              moveHoverPreview();
+            }
+
+            function moveHoverPreview() {
+              if (hover.style.display === 'none') return;
+              const margin = 12;
+              const rect = hover.getBoundingClientRect();
+              const x = clamp(pointerClientX + 18, margin, window.innerWidth - rect.width - margin);
+              const y = clamp(pointerClientY + 18, margin, window.innerHeight - rect.height - margin);
+              hover.style.left = `${x}px`;
+              hover.style.top = `${y}px`;
+            }
+
+            function moveCamera(delta) {
+              const speed = delta * (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 620 : 360);
+              const forward = new THREE.Vector3();
+              camera.getWorldDirection(forward);
+              forward.y = 0;
+              forward.normalize();
+              const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize().multiplyScalar(-1);
+              const move = new THREE.Vector3();
+              if (keys.has('KeyW')) move.add(forward);
+              if (keys.has('KeyS')) move.sub(forward);
+              if (keys.has('KeyA')) move.sub(right);
+              if (keys.has('KeyD')) move.add(right);
+              if (keys.has('Space')) move.y += 1;
+              if (keys.has('ControlLeft') || keys.has('ControlRight')) move.y -= 1;
+              if (move.lengthSq() > 0) {
+                move.normalize().multiplyScalar(speed);
+                target.add(move);
+                updateCamera();
+              }
+            }
+
+            let last = performance.now();
+            let lastRealTimeLabelUpdate = 0;
+            function frame(now) {
+              const delta = Math.min(0.05, (now - last) / 1000);
+              last = now;
+              root.rotation.y += delta * 0.006;
+              coreGlow.rotation.z += delta * 0.002;
+              namedCatalog.update(delta, now);
+              const realDate = new Date();
+              scientificUniverse.update(delta, now, realDate);
+              if (realTimeLabel && now - lastRealTimeLabelUpdate > 250) {
+                realTimeLabel.textContent = formatRealTime(realDate);
+                lastRealTimeLabelUpdate = now;
+              }
+              updateHover();
+              hoverTargets.forEach((object, index) => {
+                const base = object.userData.baseScaleVector;
+                if (!base) return;
+                const pulse = 1 + Math.sin(now * 0.0011 + index * 0.71) * 0.045;
+                const focus = object === hoverSprite || object === selectedSprite ? 1.95 : object.userData.searchMatch ? 1.48 : 1;
+                object.scale.set(base.x * pulse * focus, base.y * pulse * focus, base.z);
+              });
+              moveCamera(delta);
+              renderer.render(scene, camera);
+              requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+            loading.classList.add('done');
+          })
+          .catch(() => {
+            loading.innerHTML = '<div>3D 星图载入失败。请确认浏览器可访问 Three.js CDN。</div>';
+          });
+      }
+
+      function makeGlowTexture(THREE) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+        gradient.addColorStop(0, 'rgba(255,255,255,1)');
+        gradient.addColorStop(0.14, 'rgba(255,255,245,.88)');
+        gradient.addColorStop(0.34, 'rgba(202,222,255,.26)');
+        gradient.addColorStop(1, 'rgba(202,222,255,0)');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, 128, 128);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function makeStarTexture(THREE) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 64;
+        canvas.height = 64;
+        const ctx = canvas.getContext('2d');
+        const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        gradient.addColorStop(0, 'rgba(255,255,255,1)');
+        gradient.addColorStop(0.16, 'rgba(255,255,255,.9)');
+        gradient.addColorStop(0.42, 'rgba(255,255,255,.16)');
+        gradient.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, 64, 64);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function createStarMaterial(THREE, texture, opacity) {
+        return new THREE.ShaderMaterial({
+          uniforms: { uTexture: { value: texture }, uTime: { value: 0 }, uOpacity: { value: opacity } },
+          vertexShader: `
+            attribute vec3 color;
+            attribute float aSize;
+            attribute float aSeed;
+            varying vec3 vColor;
+            varying float vSeed;
+            void main() {
+              vColor = color;
+              vSeed = aSeed;
+              vec4 mv = modelViewMatrix * vec4(position, 1.0);
+              gl_PointSize = clamp(aSize * (820.0 / max(180.0, -mv.z)), 0.42, 7.5);
+              gl_Position = projectionMatrix * mv;
+            }
+          `,
+          fragmentShader: `
+            uniform sampler2D uTexture;
+            uniform float uTime;
+            uniform float uOpacity;
+            varying vec3 vColor;
+            varying float vSeed;
+            void main() {
+              vec4 tex = texture2D(uTexture, gl_PointCoord);
+              float twinkle = 0.88 + 0.12 * sin(uTime * (0.45 + fract(vSeed * 7.1)) + vSeed * 19.0);
+              gl_FragColor = vec4(vColor * twinkle, tex.a * uOpacity);
+            }
+          `,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+      }
+
+      function createCinematicNebulae(THREE, rand) {
+        const group = new THREE.Group();
+        const textures = [11, 23, 37, 41, 59, 73].map((seed) => makeNebulaTexture(THREE, seed));
+        const palette = ['#5bbfff', '#8d6cff', '#ff6fbd', '#ffd36b', '#54ffe1', '#f4f7ff'];
+
+        for (let i = 0; i < 34; i++) {
+          const material = new THREE.SpriteMaterial({
+            map: textures[i % textures.length],
+            color: new THREE.Color(palette[i % palette.length]),
+            transparent: true,
+            opacity: 0.07 + rand() * 0.16,
+            depthWrite: false,
+            depthTest: false,
+            blending: THREE.AdditiveBlending
+          });
+          const sprite = new THREE.Sprite(material);
+          const radius = 720 + Math.pow(rand(), 0.72) * 4050;
+          const angle = rand() * Math.PI * 2;
+          const y = randNormal(rand) * 520 + Math.sin(angle * 2.0) * 170;
+          sprite.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+          const width = 760 + rand() * 2200;
+          const height = 360 + rand() * 1240;
+          sprite.scale.set(width, height, 1);
+          sprite.material.rotation = angle + randNormal(rand) * 0.65;
+          sprite.renderOrder = -1;
+          sprite.userData.baseOpacity = material.opacity;
+          group.add(sprite);
+        }
+
+        group.rotation.x = -0.08;
+        group.frustumCulled = false;
+        return group;
+      }
+
+      function createDarkRifts(THREE, rand) {
+        const group = new THREE.Group();
+        const textures = [101, 211, 307, 401].map((seed) => makeRiftTexture(THREE, seed));
+
+        for (let i = 0; i < 22; i++) {
+          const material = new THREE.SpriteMaterial({
+            map: textures[i % textures.length],
+            color: new THREE.Color(i % 2 ? '#020107' : '#05020a'),
+            transparent: true,
+            opacity: 0.08 + rand() * 0.13,
+            depthWrite: false,
+            depthTest: false,
+            blending: THREE.NormalBlending
+          });
+          const sprite = new THREE.Sprite(material);
+          const radius = 280 + Math.pow(rand(), 1.2) * 2700;
+          const angle = radius * 0.0047 + randNormal(rand) * 0.72 + (i / 22) * Math.PI * 2;
+          const y = randNormal(rand) * (70 + radius * 0.018);
+          sprite.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+          sprite.scale.set(680 + rand() * 1500, 80 + rand() * 260, 1);
+          sprite.material.rotation = angle + Math.PI / 2 + randNormal(rand) * 0.55;
+          sprite.renderOrder = 4;
+          sprite.userData.baseOpacity = material.opacity;
+          group.add(sprite);
+        }
+
+        group.frustumCulled = false;
+        return group;
+      }
+
+      function createCosmicWeb(THREE, rand) {
+        const nodes = [];
+        const colors = ['#66d8ff', '#9b8cff', '#ffd98a'];
+        for (let i = 0; i < 96; i++) {
+          const radius = 1350 + Math.pow(rand(), 0.68) * 4550;
+          const angle = rand() * Math.PI * 2;
+          const armBias = Math.sin(angle * 3 + radius * 0.002) * 0.22;
+          nodes.push({
+            x: Math.cos(angle + armBias) * radius,
+            y: randNormal(rand) * 720,
+            z: Math.sin(angle + armBias) * radius,
+            color: new THREE.Color(colors[i % colors.length])
+          });
+        }
+
+        const positions = [];
+        const lineColors = [];
+        for (let i = 0; i < nodes.length; i++) {
+          const distances = [];
+          for (let j = i + 1; j < nodes.length; j++) {
+            const dx = nodes[i].x - nodes[j].x;
+            const dy = nodes[i].y - nodes[j].y;
+            const dz = nodes[i].z - nodes[j].z;
+            const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (dist < 1450) distances.push([dist, j]);
+          }
+          distances.sort((a, b) => a[0] - b[0]);
+          distances.slice(0, 2).forEach(([dist, j]) => {
+            if (rand() > 0.38 + dist / 4200) return;
+            positions.push(nodes[i].x, nodes[i].y, nodes[i].z, nodes[j].x, nodes[j].y, nodes[j].z);
+            const intensity = 0.18 + (1 - dist / 1450) * 0.32;
+            lineColors.push(
+              nodes[i].color.r * intensity, nodes[i].color.g * intensity, nodes[i].color.b * intensity,
+              nodes[j].color.r * intensity, nodes[j].color.g * intensity, nodes[j].color.b * intensity
+            );
+          });
+        }
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.Float32BufferAttribute(lineColors, 3));
+        const material = new THREE.LineBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.24,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+        const web = new THREE.LineSegments(geometry, material);
+        web.frustumCulled = false;
+        web.renderOrder = -2;
+        return web;
+      }
+
+      function createDistantGalaxies(THREE, rand) {
+        const group = new THREE.Group();
+        const textures = [5, 17, 29, 43].map((seed) => makeDistantGalaxyTexture(THREE, seed));
+        const colors = ['#e9f3ff', '#ffe2a6', '#b9d8ff', '#ffd0f1'];
+
+        for (let i = 0; i < 11; i++) {
+          const material = new THREE.SpriteMaterial({
+            map: textures[i % textures.length],
+            color: new THREE.Color(colors[i % colors.length]),
+            transparent: true,
+            opacity: 0.2 + rand() * 0.22,
+            depthWrite: false,
+            depthTest: false,
+            blending: THREE.AdditiveBlending
+          });
+          const sprite = new THREE.Sprite(material);
+          const radius = 3300 + rand() * 4300;
+          const angle = rand() * Math.PI * 2;
+          const y = randNormal(rand) * 920;
+          sprite.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+          const width = 180 + rand() * 460;
+          const height = width * (0.18 + rand() * 0.22);
+          sprite.scale.set(width, height, 1);
+          sprite.material.rotation = rand() * Math.PI;
+          sprite.renderOrder = -3;
+          group.add(sprite);
+        }
+
+        group.frustumCulled = false;
+        return group;
+      }
+
+      function createCinematicFlares(THREE, rand) {
+        const group = new THREE.Group();
+        const texture = makeFlareTexture(THREE);
+        const colors = ['#cfe6ff', '#f5d37b', '#a3f5ff', '#ffd0fa'];
+
+        for (let i = 0; i < 10; i++) {
+          const material = new THREE.SpriteMaterial({
+            map: texture,
+            color: new THREE.Color(colors[i % colors.length]),
+            transparent: true,
+            opacity: 0.08 + rand() * 0.18,
+            depthWrite: false,
+            depthTest: false,
+            blending: THREE.AdditiveBlending
+          });
+          const sprite = new THREE.Sprite(material);
+          const radius = 760 + Math.pow(rand(), 0.8) * 3400;
+          const angle = rand() * Math.PI * 2;
+          const y = randNormal(rand) * 360;
+          sprite.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+          const width = 360 + rand() * 1080;
+          sprite.scale.set(width, 42 + rand() * 90, 1);
+          sprite.material.rotation = randNormal(rand) * 0.12;
+          sprite.userData.baseOpacity = material.opacity;
+          sprite.renderOrder = 1;
+          group.add(sprite);
+        }
+
+        group.frustumCulled = false;
+        return group;
+      }
+
+      function makeDistantGalaxyTexture(THREE, seed) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 96;
+        const ctx = canvas.getContext('2d');
+        const image = ctx.createImageData(canvas.width, canvas.height);
+        for (let y = 0; y < canvas.height; y++) {
+          for (let x = 0; x < canvas.width; x++) {
+            const dx = (x / canvas.width - 0.5) * 2;
+            const dy = (y / canvas.height - 0.5) * 2;
+            const r = Math.sqrt(dx * dx * 1.1 + dy * dy * 8.2);
+            const arm = Math.sin(Math.atan2(dy * 2.8, dx) * 2 + r * 8.0 + seed) * 0.22;
+            const core = Math.exp(-r * 5.8);
+            const disk = Math.max(0, 1 - r + arm) ** 2.4;
+            const dust = fbm2(dx * 5 + seed, dy * 4 - seed, 3);
+            const alpha = Math.max(0, Math.min(1, (core * 0.85 + disk * 0.48) * (0.72 + dust * 0.28)));
+            const warmth = Math.max(0, 1 - r);
+            const p = (y * canvas.width + x) * 4;
+            image.data[p] = 210 + warmth * 45;
+            image.data[p + 1] = 218 + warmth * 32;
+            image.data[p + 2] = 245;
+            image.data[p + 3] = Math.round(alpha * 255);
+          }
+        }
+        ctx.putImageData(image, 0, 0);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function makeFlareTexture(THREE) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 96;
+        const ctx = canvas.getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 48, 512, 48);
+        gradient.addColorStop(0, 'rgba(255,255,255,0)');
+        gradient.addColorStop(0.42, 'rgba(255,255,255,.08)');
+        gradient.addColorStop(0.5, 'rgba(255,255,255,.82)');
+        gradient.addColorStop(0.58, 'rgba(255,255,255,.08)');
+        gradient.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 34, 512, 28);
+        const radial = ctx.createRadialGradient(256, 48, 0, 256, 48, 62);
+        radial.addColorStop(0, 'rgba(255,255,255,.95)');
+        radial.addColorStop(0.16, 'rgba(255,255,255,.38)');
+        radial.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = radial;
+        ctx.fillRect(192, 0, 128, 96);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function createScientificUniverse(THREE, starTexture) {
+        const group = new THREE.Group();
+        const solarGroup = new THREE.Group();
+        const deepGroup = new THREE.Group();
+        group.add(solarGroup);
+        group.add(deepGroup);
+
+        solarGroup.rotation.x = -0.45;
+        solarGroup.rotation.z = 0.16;
+        solarGroup.position.set(-110, -40, 120);
+
+        const orbitObjects = [];
+        const spinObjects = [];
+        const hoverObjects = [];
+        const sun = createBodyMesh(THREE, {
+          name: '太阳',
+          type: '恒星',
+          radiusKm: 696340,
+          rotationDays: 25.38,
+          axialTiltDeg: 7.25,
+          color: '#ffd36b',
+          visualRadius: 32
+        });
+        registerHoverObject(hoverObjects, sun.mesh, {
+          kicker: '恒星 · 真实时间驱动',
+          title: '太阳',
+          detail: '半径 696,340 km · 自转约 25.38 天 · 轴倾角 7.25°'
+        });
+        solarGroup.add(new THREE.AmbientLight(0x6f7d96, 0.34));
+        solarGroup.add(new THREE.PointLight(0xffefc0, 3.2, 0, 1.2));
+        solarGroup.add(sun.mesh);
+        spinObjects.push({ mesh: sun.mesh, rotationDays: 25.38, startDeg: 0 });
+
+        const sunHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: makeGlowTexture(THREE),
+          color: new THREE.Color('#ffd36b'),
+          transparent: true,
+          opacity: 0.28,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        }));
+        sunHalo.scale.set(128, 128, 1);
+        solarGroup.add(sunHalo);
+
+        const bodies = [
+          { name: '水星', type: '岩质行星', radiusKm: 2439.7, orbitAu: 0.387, periodDays: 87.969, rotationDays: 58.646, axialTiltDeg: 0.034, meanLongitudeDeg: 252.25084, color: '#b9aa92' },
+          { name: '金星', type: '岩质行星', radiusKm: 6051.8, orbitAu: 0.723, periodDays: 224.701, rotationDays: -243.025, axialTiltDeg: 177.36, meanLongitudeDeg: 181.97973, color: '#e7c478' },
+          { name: '地球', type: '岩质行星', radiusKm: 6371, orbitAu: 1, periodDays: 365.256, rotationDays: 23.9344696 / 24, axialTiltDeg: 23.44, meanLongitudeDeg: 100.46646, color: '#69b7ff' },
+          { name: '火星', type: '岩质行星', radiusKm: 3389.5, orbitAu: 1.524, periodDays: 686.98, rotationDays: 1.02595675, axialTiltDeg: 25.19, meanLongitudeDeg: 355.433, color: '#d47a52' },
+          { name: '谷神星', type: '矮行星', radiusKm: 473, orbitAu: 2.77, periodDays: 1680, rotationDays: 0.3781, axialTiltDeg: 4, meanLongitudeDeg: 95.989, color: '#c8c0b2' },
+          { name: '木星', type: '气态巨行星', radiusKm: 69911, orbitAu: 5.203, periodDays: 4332.59, rotationDays: 0.41354, axialTiltDeg: 3.13, meanLongitudeDeg: 34.351, color: '#e8c18d' },
+          { name: '土星', type: '气态巨行星', radiusKm: 58232, orbitAu: 9.537, periodDays: 10759, rotationDays: 0.444, axialTiltDeg: 26.73, meanLongitudeDeg: 50.077, color: '#e6d39b', ring: 'saturn' },
+          { name: '天王星', type: '冰巨行星', radiusKm: 25362, orbitAu: 19.191, periodDays: 30685, rotationDays: -0.71833, axialTiltDeg: 97.77, meanLongitudeDeg: 314.055, color: '#9fe4e5', ring: 'uranus' },
+          { name: '海王星', type: '冰巨行星', radiusKm: 24622, orbitAu: 30.07, periodDays: 60190, rotationDays: 0.67125, axialTiltDeg: 28.32, meanLongitudeDeg: 304.348, color: '#6f96ff' },
+          { name: '冥王星', type: '矮行星', radiusKm: 1188.3, orbitAu: 39.48, periodDays: 90560, rotationDays: -6.387, axialTiltDeg: 119.61, meanLongitudeDeg: 238.929, color: '#cdbca4' }
+        ];
+
+        bodies.forEach((body) => {
+          const orbitRadius = auToSceneRadius(body.orbitAu);
+          const pivot = new THREE.Group();
+          const bodyFrame = new THREE.Group();
+          bodyFrame.position.x = orbitRadius;
+          bodyFrame.rotation.z = degToRad(body.axialTiltDeg || 0);
+          const bodyMesh = createBodyMesh(THREE, body).mesh;
+          const bodyHoverInfo = {
+            kicker: `${body.type} · ${body.orbitAu} AU`,
+            title: body.name,
+            detail: `公转 ${formatPeriod(body.periodDays)} · 自转 ${formatRotation(body.rotationDays)} · 轴倾角 ${formatDegrees(body.axialTiltDeg)}`
+          };
+          registerHoverObject(hoverObjects, bodyMesh, bodyHoverInfo);
+          bodyFrame.add(bodyMesh);
+          pivot.add(bodyFrame);
+
+          if (body.name === '地球') {
+            const moonOrbitRadius = 27;
+            const moonOrbitFrame = new THREE.Group();
+            moonOrbitFrame.position.x = orbitRadius;
+            moonOrbitFrame.rotation.z = degToRad(5.145);
+            const moonPivot = new THREE.Group();
+            const moonFrame = new THREE.Group();
+            moonFrame.position.x = moonOrbitRadius;
+            moonFrame.rotation.z = degToRad(6.68);
+            const moonMesh = createBodyMesh(THREE, {
+              name: '月球',
+              type: '天然卫星',
+              radiusKm: 1737.4,
+              orbitKm: 384400,
+              periodDays: 27.321661,
+              rotationDays: 27.321661,
+              axialTiltDeg: 6.68,
+              color: '#d6dbe8',
+              visualRadius: 4.8
+            }).mesh;
+            registerHoverObject(hoverObjects, moonMesh, {
+              kicker: '天然卫星 · 地月系统',
+              title: '月球',
+              detail: '绕地 27.32 天 · 同步自转 · 平均距离 384,400 km'
+            });
+            moonFrame.add(moonMesh);
+            moonPivot.add(moonFrame);
+            moonOrbitFrame.add(moonPivot);
+            pivot.add(moonOrbitFrame);
+            orbitObjects.push({ pivot: moonPivot, periodDays: 27.321661, startDeg: 218.316 });
+            spinObjects.push({ mesh: moonMesh, rotationDays: 27.321661, startDeg: 218.316 });
+          }
+
+          if (body.ring) {
+            const ring = new THREE.Mesh(
+              new THREE.RingGeometry(bodyMesh.userData.visualRadius * 1.55, bodyMesh.userData.visualRadius * (body.ring === 'saturn' ? 2.55 : 1.95), 128),
+              new THREE.MeshBasicMaterial({
+                map: makeRingTexture(THREE, body.ring),
+                color: new THREE.Color(body.ring === 'saturn' ? '#eadbaa' : '#bfeaff'),
+                transparent: true,
+                opacity: body.ring === 'saturn' ? 0.55 : 0.22,
+                side: THREE.DoubleSide,
+                depthWrite: false
+              })
+            );
+            ring.position.x = orbitRadius;
+            ring.rotation.x = Math.PI / 2.7;
+            ring.rotation.z = degToRad(body.axialTiltDeg || 0);
+            registerHoverObject(hoverObjects, ring, bodyHoverInfo);
+            pivot.add(ring);
+          }
+
+          solarGroup.add(pivot);
+          orbitObjects.push({ pivot, periodDays: body.periodDays, startDeg: body.meanLongitudeDeg });
+          spinObjects.push({ mesh: bodyMesh, rotationDays: body.rotationDays, startDeg: body.meanLongitudeDeg || 0 });
+        });
+
+
+        const anchors = [
+          { name: '猎户座星云', type: '恒星诞生区', distanceLy: 1344, color: '#70d9ff', texture: makeNebulaTexture(THREE, 811), scale: [520, 360] },
+          { name: '银河系中心黑洞 Sgr A*', type: '超大质量黑洞', distanceLy: 26000, color: '#ffad5b', blackHole: true },
+          { name: '仙女座星系', type: '螺旋星系', distanceLy: 2540000, color: '#e6f1ff', texture: makeDistantGalaxyTexture(THREE, 917), scale: [540, 160] },
+          { name: '室女座星系团', type: '星系团', distanceLy: 54000000, color: '#c7b7ff', cluster: true },
+          { name: '可观测宇宙边界', type: '宇宙视界', distanceLy: 46500000000, color: '#8aa7ff', horizon: true }
+        ];
+
+        anchors.forEach((anchor, index) => {
+          const anchorGroup = createDeepSpaceAnchor(THREE, anchor, index);
+          registerHoverObject(hoverObjects, anchorGroup, {
+            kicker: `${anchor.type} · 深空参照`,
+            title: anchor.name,
+            detail: `${formatLightYears(anchor.distanceLy)} · 真实距离对数压缩显示`
+          });
+          deepGroup.add(anchorGroup);
+        });
+
+        addLayeredUniverseObjects(THREE, deepGroup, hoverObjects, starTexture);
+
+        return {
+          group,
+          hoverObjects,
+          summary: '宇宙按层级压缩显示：太阳系、奥尔特云、近邻恒星、银河结构、本星系群、超星系团、宇宙网和宇宙微波背景都以真实距离数量级放置；标签只在鼠标悬停时出现。',
+          update(delta, now, realDate) {
+            const realDays = daysSinceJ2000(realDate);
+            orbitObjects.forEach((object) => {
+              object.pivot.rotation.y = angleForCycle(realDays, object.periodDays, object.startDeg);
+            });
+            spinObjects.forEach((object) => {
+              object.mesh.rotation.y = angleForCycle(realDays, object.rotationDays, object.startDeg);
+            });
+            deepGroup.rotation.y -= delta * 0.002;
+            deepGroup.children.forEach((child, index) => {
+              child.rotation.y += delta * (0.001 + index * 0.00025);
+            });
+          }
+        };
+      }
+
+      function registerHoverObject(list, object, info) {
+        object.traverse((child) => {
+          if (child.isMesh || child.isSprite) {
+            child.userData.hoverInfo = info;
+            list.push(child);
+          }
+        });
+      }
+
+      function addLayeredUniverseObjects(THREE, parent, hoverObjects, starTexture) {
+        const solarBoundaryStructures = [
+          { name: '日球层顶', type: '太阳风边界', distanceAu: 120, color: '#8dc7ff', detail: '太阳风与星际介质相遇的边界，约 120 AU。' },
+          { name: '柯伊伯带', type: '冰质小天体带', distanceAu: 44, color: '#b7d7ff', detail: '海王星外侧的冰质天体带，冥王星等矮行星所在区域。' },
+          { name: '奥尔特云', type: '长周期彗星云', distanceAu: 100000, color: '#d7e9ff', detail: '假想球壳状彗星云，外缘可达约 100,000 AU，接近 1.6 光年。' }
+        ];
+
+        solarBoundaryStructures.forEach((item, index) => {
+          const radius = auToSceneRadius(item.distanceAu);
+          const marker = createUniverseMarker(THREE, starTexture, {
+            color: item.color,
+            scale: index === 2 ? 34 : 20,
+            opacity: index === 2 ? 0.62 : 0.78,
+            position: layeredPosition(THREE, radius, index, solarBoundaryStructures.length, 0.2, 90)
+          });
+          registerHoverObject(hoverObjects, marker, {
+            kicker: `${item.type} · ${item.distanceAu.toLocaleString('zh-CN')} AU`,
+            title: item.name,
+            detail: item.detail
+          });
+          parent.add(marker);
+        });
+
+        const nearbyStars = [
+          { name: '比邻星', type: '红矮星', distanceLy: 4.2465, color: '#ff9b70', detail: '距离太阳最近的恒星，约 4.2465 光年，有已知行星。' },
+          { name: '半人马座 α A/B', type: '双星系统', distanceLy: 4.37, color: '#fff2bd', detail: '离太阳最近的类太阳恒星系统，肉眼可见于南天。' },
+          { name: '巴纳德星', type: '红矮星', distanceLy: 5.96, color: '#ff8f68', detail: '高自行红矮星，距离约 5.96 光年。' },
+          { name: '沃尔夫 359', type: '红矮星', distanceLy: 7.86, color: '#ff6f5b', detail: '附近低质量恒星，亮度很低。' },
+          { name: '天狼星', type: 'A 型主序星 + 白矮星', distanceLy: 8.6, color: '#dfefff', detail: '夜空最亮恒星，距离约 8.6 光年。' },
+          { name: '织女星', type: 'A 型主序星', distanceLy: 25.04, color: '#d6e8ff', detail: '夏季大三角之一，曾是北极星候选方向。' }
+        ];
+
+        nearbyStars.forEach((star, index) => {
+          const marker = createUniverseMarker(THREE, starTexture, {
+            color: star.color,
+            scale: 16 + index * 1.8,
+            opacity: 0.86,
+            position: layeredPosition(THREE, lyToSceneRadius(star.distanceLy), index, nearbyStars.length, 1.1, 180)
+          });
+          registerHoverObject(hoverObjects, marker, {
+            kicker: `${star.type} · 近邻恒星`,
+            title: star.name,
+            detail: `${star.distanceLy} 光年 · ${star.detail}`
+          });
+          parent.add(marker);
+        });
+
+        const milkyWayStructures = [
+          { name: '猎户臂', type: '太阳所在局部旋臂', distanceLy: 0, color: '#bdefff', detail: '太阳位于猎户臂附近，距银河中心约 26,000 光年。' },
+          { name: '英仙臂', type: '银河旋臂', distanceLy: 6400, color: '#d8f5ff', detail: '银河系主要旋臂之一，包含大量恒星形成区。' },
+          { name: '人马臂', type: '银河旋臂', distanceLy: 6500, color: '#ffe2a6', detail: '靠近银心方向的重要旋臂结构。' },
+          { name: 'M13 球状星团', type: '球状星团', distanceLy: 22500, color: '#fff3bd', detail: '武仙座球状星团，包含数十万颗古老恒星。' },
+          { name: '蟹状星云', type: '超新星遗迹', distanceLy: 6500, color: '#ff9ed4', detail: '公元 1054 年超新星遗迹，中心有脉冲星。' }
+        ];
+
+        milkyWayStructures.forEach((item, index) => {
+          const marker = createUniverseMarker(THREE, starTexture, {
+            color: item.color,
+            scale: item.name === 'M13 球状星团' ? 34 : 24,
+            opacity: 0.72,
+            position: layeredPosition(THREE, lyToSceneRadius(item.distanceLy || 26000), index, milkyWayStructures.length, 2.2, 320)
+          });
+          registerHoverObject(hoverObjects, marker, {
+            kicker: `${item.type} · 银河系结构`,
+            title: item.name,
+            detail: `${formatLightYears(item.distanceLy || 26000)} · ${item.detail}`
+          });
+          parent.add(marker);
+        });
+
+        const localGroupGalaxies = [
+          { name: '大麦哲伦云', type: '卫星星系', distanceLy: 163000, color: '#d7efff', detail: '银河系卫星星系，南天可见。' },
+          { name: '小麦哲伦云', type: '卫星星系', distanceLy: 200000, color: '#c8e6ff', detail: '银河系卫星星系，富含气体和年轻恒星。' },
+          { name: '仙女座星系 M31', type: '螺旋星系', distanceLy: 2540000, color: '#f2f7ff', detail: '本星系群最大星系之一，正向银河系靠近。' },
+          { name: '三角座星系 M33', type: '螺旋星系', distanceLy: 2730000, color: '#e2edff', detail: '本星系群第三大星系。' },
+          { name: '本星系群', type: '星系群', distanceLy: 5000000, color: '#cbb8ff', detail: '由银河系、仙女座、三角座及数十个矮星系组成。' }
+        ];
+
+        localGroupGalaxies.forEach((item, index) => {
+          const marker = createUniverseMarker(THREE, starTexture, {
+            color: item.color,
+            scale: item.type === '星系群' ? 54 : 38,
+            opacity: 0.68,
+            position: layeredPosition(THREE, lyToSceneRadius(item.distanceLy), index, localGroupGalaxies.length, 3.2, 470)
+          });
+          registerHoverObject(hoverObjects, marker, {
+            kicker: `${item.type} · 本星系群`,
+            title: item.name,
+            detail: `${formatLightYears(item.distanceLy)} · ${item.detail}`
+          });
+          parent.add(marker);
+        });
+
+        const largeScaleStructures = [
+          { name: '室女座星系团', type: '星系团', distanceLy: 54000000, color: '#d2c5ff', detail: '本星系群所在更大结构的邻近星系团核心。' },
+          { name: '巨引源', type: '引力异常区', distanceLy: 150000000, color: '#ffb86b', detail: '影响本地星系运动的大尺度引力集中区域。' },
+          { name: '拉尼亚凯亚超星系团', type: '超星系团', distanceLy: 250000000, color: '#bfa7ff', detail: '银河系所在的超星系团，直径约 5.2 亿光年。' },
+          { name: '牧夫座空洞', type: '宇宙空洞', distanceLy: 700000000, color: '#5f7dff', detail: '已知巨大低密度宇宙空洞之一。' },
+          { name: '斯隆长城', type: '星系长城', distanceLy: 1000000000, color: '#91f2ff', detail: '由星系团组成的大尺度纤维结构。' },
+          { name: '宇宙微波背景', type: '早期宇宙余辉', distanceLy: 46500000000, color: '#8aa7ff', detail: '来自约 138 亿年前热大爆炸后的余辉，现位于可观测宇宙边界。' }
+        ];
+
+        largeScaleStructures.forEach((item, index) => {
+          const marker = createUniverseMarker(THREE, starTexture, {
+            color: item.color,
+            scale: item.name === '宇宙微波背景' ? 84 : 46,
+            opacity: item.name === '宇宙微波背景' ? 0.5 : 0.62,
+            position: layeredPosition(THREE, lyToSceneRadius(item.distanceLy), index, largeScaleStructures.length, 4.4, 620)
+          });
+          registerHoverObject(hoverObjects, marker, {
+            kicker: `${item.type} · 大尺度宇宙`,
+            title: item.name,
+            detail: `${formatLightYears(item.distanceLy)} · ${item.detail}`
+          });
+          parent.add(marker);
+        });
+      }
+
+      function createUniverseMarker(THREE, texture, options) {
+        const material = new THREE.SpriteMaterial({
+          map: texture,
+          color: new THREE.Color(options.color),
+          transparent: true,
+          opacity: options.opacity ?? 0.72,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+        const marker = new THREE.Sprite(material);
+        marker.position.copy(options.position);
+        marker.scale.set(options.scale, options.scale, 1);
+        marker.renderOrder = 6;
+        return marker;
+      }
+
+      function layeredPosition(THREE, radius, index, total, phase, verticalSpread) {
+        const angle = phase + (index / Math.max(1, total)) * Math.PI * 2;
+        const y = ((index % 5) - 2) * verticalSpread + Math.sin(angle * 1.7) * verticalSpread * 0.28;
+        return new THREE.Vector3(
+          Math.cos(angle) * radius,
+          y,
+          Math.sin(angle) * radius
+        );
+      }
+
+      function auToSceneRadius(au) {
+        return 72 + Math.log10(1 + au) * 720;
+      }
+
+      function lyToSceneRadius(lightYears) {
+        return 1380 + Math.log10(1 + lightYears) * 430;
+      }
+
+      function bodyRadiusToScene(radiusKm) {
+        return clamp(2.8 + Math.log10(radiusKm) * 2.25, 4.2, 31);
+      }
+
+      function makeBodyTexture(THREE, body) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const image = ctx.createImageData(canvas.width, canvas.height);
+        const seed = body.name.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0) * 0.013;
+
+        for (let y = 0; y < canvas.height; y++) {
+          const v = y / (canvas.height - 1);
+          const lat = (v - 0.5) * Math.PI;
+          for (let x = 0; x < canvas.width; x++) {
+            const u = x / (canvas.width - 1);
+            const lon = u * Math.PI * 2;
+            const color = bodySurfaceColor(body.name, u, v, lon, lat, seed, body.color);
+            const limbShade = 0.82 + 0.18 * Math.cos(lat) * (0.65 + 0.35 * Math.cos(lon - 0.8));
+            const p = (y * canvas.width + x) * 4;
+            image.data[p] = clamp(color.r * limbShade, 0, 255);
+            image.data[p + 1] = clamp(color.g * limbShade, 0, 255);
+            image.data[p + 2] = clamp(color.b * limbShade, 0, 255);
+            image.data[p + 3] = 255;
+          }
+        }
+
+        ctx.putImageData(image, 0, 0);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function bodySurfaceColor(name, u, v, lon, lat, seed, fallback) {
+        const band = Math.sin(v * Math.PI * 24 + fbm2(u * 7 + seed, v * 4 - seed, 4) * 4);
+        const fine = fbm2(u * 28 + seed, v * 14 - seed, 4);
+        const broad = fbm2(u * 5 + seed, v * 3 - seed, 5);
+        const polar = smoothstep(0.72, 0.93, Math.abs(v - 0.5) * 2);
+
+        if (name === '太阳') {
+          const flare = fbm2(u * 18 + seed, v * 12 - seed, 5);
+          return mixRgb({ r: 255, g: 168, b: 42 }, { r: 255, g: 244, b: 132 }, 0.35 + flare * 0.65);
+        }
+
+        if (name === '水星') {
+          const crater = craterField(u, v, seed, 26);
+          const base = 132 + broad * 52 - crater * 54;
+          return { r: base + 12, g: base + 5, b: base - 8 };
+        }
+
+        if (name === '金星') {
+          const swirl = Math.sin(lon * 3.2 + broad * 8 + Math.sin(lat * 4) * 1.8);
+          return mixRgb({ r: 194, g: 138, b: 63 }, { r: 255, g: 226, b: 132 }, 0.45 + swirl * 0.18 + fine * 0.25);
+        }
+
+        if (name === '地球') {
+          const landMask = smoothstep(0.48, 0.64, broad + Math.sin(lon * 2.1 + lat * 1.7) * 0.12);
+          const desert = smoothstep(0.58, 0.78, fbm2(u * 9 - seed, v * 5 + seed, 3));
+          let color = landMask > 0.5
+            ? mixRgb({ r: 42, g: 112, b: 55 }, { r: 190, g: 142, b: 74 }, desert)
+            : mixRgb({ r: 12, g: 52, b: 116 }, { r: 38, g: 128, b: 190 }, fine);
+          const cloud = smoothstep(0.62, 0.86, fbm2(u * 18 + seed, v * 9 - seed, 5) + Math.sin(lon * 5 + lat * 3) * 0.08);
+          color = mixRgb(color, { r: 245, g: 250, b: 255 }, cloud * 0.44);
+          return mixRgb(color, { r: 248, g: 252, b: 255 }, polar * 0.75);
+        }
+
+        if (name === '火星') {
+          const dark = smoothstep(0.52, 0.76, broad + Math.sin(lon * 2.7) * 0.09);
+          let color = mixRgb({ r: 190, g: 86, b: 46 }, { r: 96, g: 55, b: 43 }, dark);
+          color = mixRgb(color, { r: 238, g: 202, b: 166 }, polar * 0.7);
+          return color;
+        }
+
+        if (name === '谷神星') {
+          const crater = craterField(u, v, seed, 18);
+          const base = 128 + fine * 42 - crater * 45;
+          return { r: base + 8, g: base + 5, b: base };
+        }
+
+        if (name === '木星') {
+          const stripe = 0.5 + 0.5 * Math.sin(v * Math.PI * 28 + broad * 6);
+          let color = mixRgb({ r: 139, g: 89, b: 58 }, { r: 239, g: 206, b: 154 }, stripe);
+          const spot = ellipticalSpot(u, v, 0.66, 0.56, 0.07, 0.035);
+          color = mixRgb(color, { r: 194, g: 73, b: 45 }, spot);
+          return color;
+        }
+
+        if (name === '土星') {
+          const stripe = 0.5 + 0.5 * Math.sin(v * Math.PI * 22 + broad * 3.5);
+          return mixRgb({ r: 176, g: 146, b: 86 }, { r: 238, g: 218, b: 159 }, stripe);
+        }
+
+        if (name === '天王星') {
+          const subtle = 0.5 + band * 0.08 + fine * 0.18;
+          return mixRgb({ r: 113, g: 209, b: 216 }, { r: 198, g: 248, b: 241 }, subtle);
+        }
+
+        if (name === '海王星') {
+          const storm = ellipticalSpot(u, v, 0.72, 0.46, 0.06, 0.028);
+          let color = mixRgb({ r: 37, g: 78, b: 190 }, { r: 92, g: 145, b: 255 }, 0.45 + fine * 0.45);
+          return mixRgb(color, { r: 16, g: 32, b: 108 }, storm * 0.85);
+        }
+
+        if (name === '冥王星') {
+          const heart = ellipticalSpot(u, v, 0.54, 0.48, 0.12, 0.075);
+          let color = mixRgb({ r: 126, g: 92, b: 70 }, { r: 212, g: 194, b: 160 }, broad);
+          return mixRgb(color, { r: 238, g: 226, b: 202 }, heart);
+        }
+
+        if (name === '月球') {
+          const crater = craterField(u, v, seed, 32);
+          const base = 156 + fine * 42 - crater * 64;
+          return { r: base, g: base, b: base + 2 };
+        }
+
+        const base = hexToRgb(fallback || '#ffffff');
+        return mixRgb(base, { r: 255, g: 255, b: 255 }, fine * 0.28);
+      }
+
+      function craterField(u, v, seed, cells) {
+        const x = u * cells;
+        const y = v * cells * 0.5;
+        const cx = Math.floor(x);
+        const cy = Math.floor(y);
+        let value = 0;
+        for (let oy = -1; oy <= 1; oy++) {
+          for (let ox = -1; ox <= 1; ox++) {
+            const hx = cx + ox;
+            const hy = cy + oy;
+            const h = hash2(hx + seed, hy - seed);
+            if (h < 0.58) continue;
+            const px = hx + hash2(hx * 2.1 + seed, hy);
+            const py = hy + hash2(hx, hy * 2.3 - seed);
+            const dx = x - px;
+            const dy = y - py;
+            const r = 0.11 + hash2(hx - seed, hy + seed) * 0.27;
+            const d = Math.sqrt(dx * dx + dy * dy);
+            const rim = smoothstep(r * 1.08, r * 0.82, d) - smoothstep(r * 0.62, r * 0.28, d);
+            const pit = smoothstep(r * 0.55, 0, d);
+            value = Math.max(value, rim * 0.55 + pit * 0.7);
+          }
+        }
+        return clamp(value, 0, 1);
+      }
+
+      function ellipticalSpot(u, v, cx, cy, rx, ry) {
+        const dx = Math.min(Math.abs(u - cx), 1 - Math.abs(u - cx)) / rx;
+        const dy = (v - cy) / ry;
+        return Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy)) ** 2;
+      }
+
+      function hexToRgb(hex) {
+        const value = hex.replace('#', '');
+        return {
+          r: parseInt(value.slice(0, 2), 16),
+          g: parseInt(value.slice(2, 4), 16),
+          b: parseInt(value.slice(4, 6), 16)
+        };
+      }
+
+      function mixRgb(a, b, amount) {
+        const t = clamp(amount, 0, 1);
+        return {
+          r: a.r + (b.r - a.r) * t,
+          g: a.g + (b.g - a.g) * t,
+          b: a.b + (b.b - a.b) * t
+        };
+      }
+
+      function createBodyMesh(THREE, body) {
+        const visualRadius = body.visualRadius || bodyRadiusToScene(body.radiusKm);
+        const texture = makeBodyTexture(THREE, body);
+        const material = body.type === '恒星'
+          ? new THREE.MeshBasicMaterial({
+              map: texture,
+              color: new THREE.Color('#ffffff')
+            })
+          : new THREE.MeshStandardMaterial({
+              map: texture,
+              color: new THREE.Color(body.color),
+              roughness: body.type === '气态巨行星' || body.type === '冰巨行星' ? 0.72 : 0.94,
+              metalness: 0,
+              emissive: new THREE.Color(body.name === '金星' ? '#191007' : '#000000'),
+              emissiveIntensity: body.name === '金星' ? 0.08 : 0
+            });
+        const mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(visualRadius, 96, 48),
+          material
+        );
+        mesh.userData = { ...body, visualRadius };
+
+        if (body.name === '地球') {
+          const clouds = new THREE.Mesh(
+            new THREE.SphereGeometry(visualRadius * 1.018, 96, 48),
+            new THREE.MeshBasicMaterial({
+              map: makeCloudTexture(THREE),
+              transparent: true,
+              opacity: 0.36,
+              depthWrite: false
+            })
+          );
+          mesh.add(clouds);
+        }
+
+        if (body.name === '太阳') {
+          const corona = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: makeGlowTexture(THREE),
+            color: new THREE.Color('#ffd36b'),
+            transparent: true,
+            opacity: 0.3,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending
+          }));
+          corona.scale.set(visualRadius * 4.2, visualRadius * 4.2, 1);
+          mesh.add(corona);
+        }
+
+        return { mesh, visualRadius };
+      }
+
+      function createDeepSpaceAnchor(THREE, anchor, index) {
+        const group = new THREE.Group();
+        const radius = lyToSceneRadius(anchor.distanceLy);
+        const angle = index * 1.31 + 0.45;
+        group.position.set(Math.cos(angle) * radius, (index - 2) * 320, Math.sin(angle) * radius);
+
+        if (anchor.blackHole) {
+          const hole = new THREE.Mesh(
+            new THREE.SphereGeometry(42, 48, 24),
+            new THREE.MeshBasicMaterial({ color: 0x000000 })
+          );
+          const disk = new THREE.Mesh(
+            new THREE.TorusGeometry(82, 7, 18, 160),
+            new THREE.MeshBasicMaterial({
+              color: new THREE.Color('#ffb15c'),
+              transparent: true,
+              opacity: 0.86,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending
+            })
+          );
+          disk.rotation.x = Math.PI / 2.7;
+          group.add(disk);
+          group.add(hole);
+        } else if (anchor.cluster) {
+          const rand = mulberry32(1949);
+          for (let i = 0; i < 24; i++) {
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+              map: makeStarTexture(THREE),
+              color: new THREE.Color(i % 3 ? '#c7b7ff' : '#f4e1a0'),
+              transparent: true,
+              opacity: 0.62,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending
+            }));
+            sprite.position.set(randNormal(rand) * 120, randNormal(rand) * 85, randNormal(rand) * 120);
+            const scale = 12 + rand() * 36;
+            sprite.scale.set(scale, scale, 1);
+            group.add(sprite);
+          }
+        } else if (anchor.horizon) {
+          const shell = new THREE.Mesh(
+            new THREE.SphereGeometry(220, 48, 24),
+            new THREE.MeshBasicMaterial({
+              color: new THREE.Color(anchor.color),
+              transparent: true,
+              opacity: 0.06,
+              wireframe: true,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending
+            })
+          );
+          group.add(shell);
+        } else {
+          const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: anchor.texture,
+            color: new THREE.Color(anchor.color),
+            transparent: true,
+            opacity: 0.62,
+            depthWrite: false,
+            depthTest: false,
+            blending: THREE.AdditiveBlending
+          }));
+          sprite.scale.set(anchor.scale[0], anchor.scale[1], 1);
+          group.add(sprite);
+        }
+
+        return group;
+      }
+
+      function makeLabelSprite(THREE, text, color, scale, position) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 384;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(4,7,14,.62)';
+        ctx.strokeStyle = 'rgba(255,255,255,.16)';
+        roundRect(ctx, 12, 16, 360, 84, 12);
+        ctx.fill();
+        ctx.stroke();
+        const lines = text.split('\n');
+        ctx.fillStyle = color;
+        ctx.font = '600 30px "Microsoft YaHei", sans-serif';
+        ctx.fillText(lines[0], 28, 50);
+        ctx.fillStyle = '#c7d2e7';
+        ctx.font = '22px "Microsoft YaHei", sans-serif';
+        ctx.fillText(lines[1] || '', 28, 84);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const material = new THREE.SpriteMaterial({
+          map: texture,
+          transparent: true,
+          opacity: 0.82,
+          depthWrite: false
+        });
+        const sprite = new THREE.Sprite(material);
+        sprite.scale.set(155 * scale, 52 * scale, 1);
+        sprite.position.copy(position);
+        return sprite;
+      }
+
+      function roundRect(ctx, x, y, width, height, radius) {
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + width, y, x + width, y + height, radius);
+        ctx.arcTo(x + width, y + height, x, y + height, radius);
+        ctx.arcTo(x, y + height, x, y, radius);
+        ctx.arcTo(x, y, x + width, y, radius);
+        ctx.closePath();
+      }
+
+      function daysSinceJ2000(date) {
+        return (date.getTime() - Date.UTC(2000, 0, 1, 12, 0, 0)) / 86400000;
+      }
+
+      function angleForCycle(days, periodDays, startDeg = 0) {
+        const direction = periodDays < 0 ? -1 : 1;
+        return degToRad(startDeg + direction * (days / Math.abs(periodDays)) * 360);
+      }
+
+      function degToRad(degrees) {
+        return (degrees * Math.PI) / 180;
+      }
+
+      function formatRealTime(date) {
+        return new Intl.DateTimeFormat('zh-CN', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(date);
+      }
+
+      function formatDegrees(value) {
+        return `${Number(value || 0).toFixed(Math.abs(value || 0) < 10 ? 2 : 1)}°`;
+      }
+
+      function formatRotation(days) {
+        if (Math.abs(days) < 1) return `${(Math.abs(days) * 24).toFixed(1)} 小时`;
+        return `${Math.abs(days).toFixed(Math.abs(days) < 10 ? 2 : 1)} 天`;
+      }
+
+      function makeCloudTexture(THREE) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const image = ctx.createImageData(canvas.width, canvas.height);
+        const seed = 42.2026;
+        for (let y = 0; y < canvas.height; y++) {
+          const v = y / (canvas.height - 1);
+          const polarFade = 1 - smoothstep(0.72, 1, Math.abs(v - 0.5) * 2);
+          for (let x = 0; x < canvas.width; x++) {
+            const u = x / (canvas.width - 1);
+            const swirl = fbm2(u * 10 + seed, v * 5 - seed, 5) + Math.sin(u * Math.PI * 10 + v * 9) * 0.08;
+            const alpha = smoothstep(0.53, 0.82, swirl) * polarFade;
+            const p = (y * canvas.width + x) * 4;
+            image.data[p] = 245;
+            image.data[p + 1] = 250;
+            image.data[p + 2] = 255;
+            image.data[p + 3] = Math.round(alpha * 180);
+          }
+        }
+        ctx.putImageData(image, 0, 0);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function makeRingTexture(THREE, kind) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 24;
+        const ctx = canvas.getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+        if (kind === 'saturn') {
+          gradient.addColorStop(0, 'rgba(255,239,188,0)');
+          gradient.addColorStop(0.18, 'rgba(218,189,124,.42)');
+          gradient.addColorStop(0.34, 'rgba(250,229,169,.84)');
+          gradient.addColorStop(0.46, 'rgba(80,65,48,.18)');
+          gradient.addColorStop(0.58, 'rgba(244,219,151,.74)');
+          gradient.addColorStop(0.78, 'rgba(184,151,92,.36)');
+          gradient.addColorStop(1, 'rgba(255,239,188,0)');
+        } else {
+          gradient.addColorStop(0, 'rgba(190,234,255,0)');
+          gradient.addColorStop(0.38, 'rgba(190,234,255,.28)');
+          gradient.addColorStop(0.55, 'rgba(230,250,255,.2)');
+          gradient.addColorStop(1, 'rgba(190,234,255,0)');
+        }
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function formatPeriod(days) {
+        if (days < 370) return `${days.toFixed(days < 100 ? 1 : 0)} 天`;
+        return `${(days / 365.256).toFixed(1)} 年`;
+      }
+
+      function formatLightYears(lightYears) {
+        if (lightYears < 10000) return `${lightYears.toLocaleString('zh-CN')} 光年`;
+        if (lightYears < 10000000) return `${(lightYears / 10000).toFixed(0)} 万光年`;
+        if (lightYears < 100000000) return `${(lightYears / 10000000).toFixed(1)} 千万光年`;
+        return `${(lightYears / 100000000).toFixed(0)} 亿光年`;
+      }
+
+      function makeNebulaTexture(THREE, seed) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const image = ctx.createImageData(canvas.width, canvas.height);
+        for (let y = 0; y < canvas.height; y++) {
+          for (let x = 0; x < canvas.width; x++) {
+            const dx = (x / canvas.width - 0.5) * 2;
+            const dy = (y / canvas.height - 0.5) * 2;
+            const edge = Math.pow(Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy * 1.18)), 1.35);
+            const swirl = Math.atan2(dy, dx) + Math.sqrt(dx * dx + dy * dy) * 4.2;
+            const n = fbm2(dx * 2.25 + Math.cos(swirl) * 0.8 + seed, dy * 2.25 + Math.sin(swirl) * 0.8 - seed, 5);
+            const wisps = Math.max(0, Math.sin((dx * 4.8 + n * 3.2 + seed) + dy * 1.9));
+            const density = Math.max(0, n * 1.25 + wisps * 0.28 - 0.36);
+            const alpha = Math.min(1, edge * density * 1.08);
+            const p = (y * canvas.width + x) * 4;
+            image.data[p] = 255;
+            image.data[p + 1] = 255;
+            image.data[p + 2] = 255;
+            image.data[p + 3] = Math.round(alpha * 255);
+          }
+        }
+        ctx.putImageData(image, 0, 0);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function makeRiftTexture(THREE, seed) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 160;
+        const ctx = canvas.getContext('2d');
+        const image = ctx.createImageData(canvas.width, canvas.height);
+        for (let y = 0; y < canvas.height; y++) {
+          for (let x = 0; x < canvas.width; x++) {
+            const dx = (x / canvas.width - 0.5) * 2;
+            const dy = (y / canvas.height - 0.5) * 2;
+            const flow = fbm2(dx * 3.5 + seed * 0.13, seed - dx * 1.8, 4) - 0.5;
+            const center = Math.sin(dx * 5.6 + seed) * 0.12 + flow * 0.45;
+            const width = 0.14 + fbm2(dx * 2.4 - seed, dy * 0.8 + seed, 3) * 0.18;
+            const band = Math.exp(-Math.pow((dy - center) / width, 2));
+            const edgeX = Math.pow(Math.max(0, 1 - Math.abs(dx)), 1.7);
+            const edgeY = Math.pow(Math.max(0, 1 - Math.abs(dy)), 2.2);
+            const broken = 0.38 + fbm2(dx * 8 + seed, dy * 3.2 - seed, 3) * 0.62;
+            const alpha = Math.min(1, band * edgeX * edgeY * broken);
+            const p = (y * canvas.width + x) * 4;
+            image.data[p] = 0;
+            image.data[p + 1] = 0;
+            image.data[p + 2] = 0;
+            image.data[p + 3] = Math.round(alpha * 255);
+          }
+        }
+        ctx.putImageData(image, 0, 0);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function createCoreGlow(THREE) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const image = ctx.createImageData(canvas.width, canvas.height);
+        for (let y = 0; y < canvas.height; y++) {
+          for (let x = 0; x < canvas.width; x++) {
+            const dx = (x / canvas.width - 0.5) * 2;
+            const dy = (y / canvas.height - 0.5) * 2;
+            const edge = Math.pow(Math.max(0, 1 - Math.abs(dx)), 1.15) * Math.pow(Math.max(0, 1 - Math.abs(dy)), 1.8);
+            const oval = dx * dx * 1.15 + dy * dy * 5.2;
+            const alpha = edge * (0.52 * Math.exp(-oval * 3.2) + 0.16 * Math.exp(-oval * 0.95));
+            const warmth = Math.max(0, 1 - Math.sqrt(oval));
+            const p = (y * canvas.width + x) * 4;
+            image.data[p] = 190 + warmth * 65;
+            image.data[p + 1] = 198 + warmth * 47;
+            image.data[p + 2] = 230 - warmth * 25;
+            image.data[p + 3] = Math.max(0, Math.min(255, alpha * 255));
+          }
+        }
+        ctx.putImageData(image, 0, 0);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: texture,
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.72,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        }));
+        sprite.scale.set(1120, 430, 1);
+        sprite.renderOrder = 0;
+        return sprite;
+      }
+
+      function stellarColor(THREE, color, t, radius, inBulge) {
+        if (inBulge || radius < 900) {
+          color.setRGB(1.0, 0.86 + t * 0.08, 0.56 + t * 0.16);
+        } else if (t < 0.2) {
+          color.setRGB(0.72, 0.83, 1.0);
+        } else if (t < 0.68) {
+          color.setRGB(0.92, 0.96, 1.0);
+        } else if (t < 0.9) {
+          color.setRGB(1.0, 0.92, 0.72);
+        } else {
+          color.setRGB(1.0, 0.72, 0.56);
+        }
+        return color;
+      }
+
+      function fract(value) {
+        return value - Math.floor(value);
+      }
+
+      function smoothstep(edge0, edge1, value) {
+        const t = clamp((value - edge0) / (edge1 - edge0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      function hash2(x, y) {
+        return fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453123);
+      }
+
+      function noise2(x, y) {
+        const ix = Math.floor(x);
+        const iy = Math.floor(y);
+        const fx = x - ix;
+        const fy = y - iy;
+        const ux = smoothstep(0, 1, fx);
+        const uy = smoothstep(0, 1, fy);
+        const a = hash2(ix, iy);
+        const b = hash2(ix + 1, iy);
+        const c = hash2(ix, iy + 1);
+        const d = hash2(ix + 1, iy + 1);
+        const x1 = a + (b - a) * ux;
+        const x2 = c + (d - c) * ux;
+        return x1 + (x2 - x1) * uy;
+      }
+
+      function fbm2(x, y, octaves) {
+        let value = 0;
+        let amplitude = 0.5;
+        let frequency = 1;
+        let total = 0;
+        for (let i = 0; i < octaves; i++) {
+          value += noise2(x * frequency, y * frequency) * amplitude;
+          total += amplitude;
+          frequency *= 2.03;
+          amplitude *= 0.5;
+        }
+        return value / total;
+      }
+
+      function randNormal(rand) {
+        return (rand() + rand() + rand() + rand() - 2) * 0.72;
+      }
+
+      function mulberry32(seed) {
+        return function random() {
+          seed |= 0;
+          seed = (seed + 0x6d2b79f5) | 0;
+          let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+      }
+
+      setupStoryUniverse();
+    </script>
+  </body>
+</html>
+
