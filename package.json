@@ -1,0 +1,27 @@
+{
+  "name": "flagship-interactive-universe",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test tests/e2e --project=chromium",
+    "test:visual": "playwright test tests/visual --project=visual-chromium",
+    "test:visual:update": "playwright test tests/visual --project=visual-chromium --update-snapshots",
+    "check": "npm run test && npm run build && npm run test:e2e"
+  },
+  "dependencies": {
+    "three": "0.185.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.0",
+    "sharp": "0.35.3",
+    "vite": "8.1.5",
+    "vitest": "4.1.10"
+  }
+}

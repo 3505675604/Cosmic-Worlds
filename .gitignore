@@ -1,0 +1,10 @@
+.worktrees/
+.superpowers/
+node_modules/
+dist/
+playwright-report/
+test-results/
+coverage/
+work/source-assets/
+*.log
+index.codex-backup-*.html
